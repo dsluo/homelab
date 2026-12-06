@@ -25,7 +25,7 @@ spec:
           *app :
             image:
               repository: ghcr.io/linuxserver/orcaslicer
-              tag: 2.4.2@sha256:78e1a813e07f98722fc821d91735805a793f2dd2bb1be10aceb89a4b027fd051
+              tag: 2.5.3@sha256:b5b913a9c34214064724c744c2e44c1c2064f116b3c648845d7733ff142ba3f5
             env:
               TZ: "${TIMEZONE}"
               PIXELFLUX_WAYLAND: "true"
