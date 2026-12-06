@@ -81,7 +81,7 @@ spec:
               # Frigate's config migrator can't write the read-only configmap
               # mount: after a tag bump that changes the config schema, port the
               # migration into resources/config.yml by hand.
-              tag: 0.18.2
+              tag: 0.18.4
             env:
               TZ: "${TIMEZONE}"
             # Every key is already named for the {FRIGATE_*} placeholder it
