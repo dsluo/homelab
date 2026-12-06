@@ -133,7 +133,6 @@ What changes from today (the UDM still runs the old networks):
 | 10.0.20.20-22 | network-pdu, compute-pdu, backup-pdu |
 | 10.0.20.30 | JetKVM (today 10.0.20.180 by DHCP) |
 | 10.0.20.40 | NAS management: admin UI and API, on the onboard NIC |
-| 10.0.10.10-19 | admin devices (david-desktop, david-macbook) |
 | 10.0.40.31 | Home Assistant |
 | 10.0.40.40 | NAS: SMB, Garage S3 on 3900, node exporter, default route |
 | 10.0.41.40 | NAS: NFS, later Ceph clients |
@@ -204,7 +203,10 @@ Storage (41) is not in this table because the router has no interface in it.
   address) can reach the switches and the switched PDUs. Management as its own
   zone closes that, and the NAS admin UI with it. Not closed: pods can still
   reach Home Assistant, because 40 and 42 share the Servers zone.
-- "Admin devices" is a UniFi device group. Its members get fixed addresses.
+- "Admin devices" are matched by the device itself (its MAC address), not by
+  IP, so they need no reservation. Today that is one laptop, david-macbook,
+  and the policy lists every network adapter it uses. A new adapter is added
+  once before it gets admin access.
   OpenTofu runs from one of them: it needs the switches and the TrueNAS API
   (Management), and the state bucket on 10.0.40.40 (Servers).
 - The NAS admin UI listens on 10.0.20.40 only, so it sits in the Management
@@ -367,8 +369,7 @@ The zones and policies stay as they are until phase 6.
    per section 7. Still open: WireGuard, in the console.
 3. DNS records and DHCP reservations, private keys on `thingernet`, bands on
    `hello world`. Forget `sw-util`. Done: the DNS records, reservations for
-   the NAS, JetKVM and PDUs, and `sw-util`. Open: reservations for the admin
-   devices, and the Wi-Fi settings.
+   the NAS, JetKVM and PDUs, and `sw-util`. Open: the Wi-Fi settings.
 
 Check: `kubectl get nodes -o wide` answers and shows both nodes on 10.0.42.x,
 `talosctl -n 10.0.42.3 etcd status` is healthy, and a laptop on port 4 gets a
