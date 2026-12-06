@@ -54,7 +54,7 @@ sw-access-poe   CRS328-24P-4S+, management 10.0.20.3 in band
   ether5-12  cameras                untagged 31                    PoE
   ether13-16 wired IoT              untagged 30                    PoE
   ether17-20 wall drops             untagged 10                    PoE off
-  ether22-24 network, compute, backup PDU   untagged 20            PoE off
+  ether21-24 PDUs: backup 21, network 23, compute 24   untagged 20   PoE off
 ```
 
 - The NAS and both nodes bond their two ports as active-backup, as the nodes
@@ -404,11 +404,12 @@ switch's tagged uplink through to the UDM. A device that is already plugged in
 keeps its old Trusted lease until it renews. To move it at once, replug it or
 power-cycle its PoE port.
 
-1. By hand over the serial console, or MAC WinBox from Trusted: admin
-   password, a VLAN 20 interface on the existing bridge with 10.0.20.3/24, a
-   default route via 10.0.20.1, a self-signed certificate on `www-ssl`, and
-   remove the default 192.168.88.1 address. Put the address and the new
-   password in the MikroTik MCP env and restart it.
+1. Over SSH, WinBox or the serial console: admin password, a VLAN 20
+   interface on the existing bridge with 10.0.20.3/24, a default route via
+   10.0.20.1, a self-signed certificate on `www-ssl`, and remove the address
+   the switch came up with (192.168.88.1, or a DHCP client on the bridge).
+   Disable FTP, telnet, HTTP and the plain API. Add the switch to the
+   MikroTik MCP's inventory and restart it.
 2. Through the MikroTik MCP, outside safe mode: each port's PVID and frame
    types, PoE, and the bridge VLAN table per section 2, with VLAN 20 tagged on
    the bridge itself. The PVIDs, frame types and VLAN table take no effect
@@ -531,7 +532,7 @@ ESPHome device on 10.0.30.x.
 | `infra/sw_core/` | rewritten in phase 8 to describe what is on the switch, with import blocks: per-interface bridge ports (the default bridge was kept), the VLAN table from section 2, management on a VLAN 20 interface at 10.0.20.2, services and certificates. Drops the old `ether1` management address and the sfp23 1G pin. |
 | `infra/sw_access_poe/` | new stack, written the same way in phase 8 |
 | `infra/secrets.sops.yaml` | new passwords for both switches and `sw_access_poe` credentials. The TrueNAS endpoint is `storage-mgmt.lan` (done). |
-| `.mcp.json`, `.codex/config.toml`, `.pi/mcp.json` | replace `MIKROTIK_HOST`, `MIKROTIK_USERNAME` and `MIKROTIK_PASSWORD` with `MIKROTIK_INVENTORY`, a YAML or JSON list of `{title, host, username, password}` for both switches, kept in the mise env. Needed by phase 4. The UniFi MCP needs no change. |
+| `.mcp.json`, `.codex/config.toml`, `.pi/mcp.json` | replace `MIKROTIK_HOST`, `MIKROTIK_USERNAME` and `MIKROTIK_PASSWORD` with `MIKROTIK_INVENTORY`, a YAML or JSON list of `{title, host, username, password}` for both switches, kept in the mise env (done; the inventory itself lives in `.env`). The UniFi MCP needs no change. |
 | `talos/patches/` | kubelet node IP and etcd subnet pins, `bond0.41` per node |
 | `kubernetes/apps/kube-system/cilium/` | `devices` (`bond0.42`, `bond0.41`), L2 announcements on `bond0.42` only |
 | every `server: storage.lan` NFS volume | `storage-nfs.lan` (paperless, frigate, the media apps, the kopiur repository) |
