@@ -1,6 +1,6 @@
 # Network redesign plan
 
-Status: in progress. Phases 1 to 4 were applied on 2026-12-05 and 06, apart from
+Status: in progress. Phases 1 to 4 and 8 were applied on 2026-12-05 and 06, apart from
 the items section 9 lists as open. The plan page renders this file with
 tickable steps.
 
@@ -292,14 +292,14 @@ Garage stays where it is: CloudNative-PG backups and the OpenTofu state go to
 
 ## 9. Where things stand (2026-12-05, end of day)
 
-Phases 1 to 4 are applied. Both switches filter VLANs, and every link
+Phases 1 to 4 and 8 are applied. Both switches filter VLANs, and every link
 between the UDM and the switches is tagged only.
 
 | Part | Now |
 |---|---|
 | UDM Pro | Networks done: Online IoT and Internode deleted, Cameras on VLAN 31 and 10.0.31.0/24, Offline IoT renamed IoT, Internal Services renamed Servers, router advertisements on Trusted only. mDNS reflects Trusted, IoT and Servers. Still open: WireGuard on 192.168.3.0/24, and the old Internal and Untrusted zones (phase 6). |
 | UDM ports | 1 NAS management (10.0.20.40). 2-3 disabled, with the node onboard NICs cabled to them. 4 Management, active, not yet tested with a laptop. 5 and 9 disabled. 6 ap-office on the AP profile (untagged 20, tagged 10, 30, 31). 7 Home Assistant, which tags VLAN 40 itself. 8 JetKVM (10.0.20.180 by DHCP). 11 trunk to `sw-core` sfp23: tagged 10, 20, 30, 31, 40, 42, nothing untagged. |
-| Switches | Both configured, with VLAN filtering on and RouterOS 7.25.2. `sw-core` is the spanning tree root, managed at 10.0.20.2; `sw-access-poe` is managed at 10.0.20.3, with the PDUs on 10.0.20.20-22. Unused ports are disabled. In RouterOS the `sw-core` ports are named `sfp-sfpplus1` to `sfp-sfpplus24`. Their OpenTofu state describes objects that no longer exist (phase 8). |
+| Switches | Both configured, with VLAN filtering on and RouterOS 7.25.2. `sw-core` is the spanning tree root, managed at 10.0.20.2; `sw-access-poe` is managed at 10.0.20.3, with the PDUs on 10.0.20.20-22. Unused ports are disabled. In RouterOS the `sw-core` ports are named `sfp-sfpplus1` to `sfp-sfpplus24`. Both are described in OpenTofu (`infra/sw_core`, `infra/sw_access_poe`), imported from the live switches, with empty plans. |
 | NAS | `bond0` (failover, both 10G links), VLAN 40 with a bridge holding 10.0.40.40, VLAN 41 with 10.0.41.40. NFS on both addresses, exports allow 10.0.42.0/24 and 10.0.41.0/24. Admin UI on 10.0.20.40 only. |
 | Cluster | Up. Both nodes `Ready` on 10.0.42.3 and 10.0.42.4, NFS mounted from 10.0.40.40. |
 | Wi-Fi | ap-office on UDM port 6 is the only AP until the attic has ethernet. `hello world` carries people and, through per-device overrides onto IoT, the ESPHome devices. Other headless devices are still on it as Trusted clients. `thingernet` exists on VLAN 30 with no clients. The U7 Pro XG is offline. |
@@ -513,6 +513,14 @@ drift short.
    `infra/secrets.sops.yaml`.
 3. `terragrunt plan` shows only imports, no changes. Apply to record them.
 
+Done 2026-12-06. The provider imports by attribute (`interface=ether1`,
+`vlan-ids=10`, `name=bridge`), so no RouterOS IDs were needed: 50 objects on
+`sw-access-poe` and 70 on `sw-core`. Two things show up in the first plan
+that are not changes on the switch: settings that always exist (services,
+DNS, identity, clock) count as "to add", and each ethernet port shows the
+provider filling in its own `factory_name` field. The old state files are
+kept in the state bucket as `tofu.tfstate.pre-wipe`.
+
 Check: a second `terragrunt plan` in both stacks is empty.
 
 **Phase 9: cleanup.**
@@ -539,9 +547,9 @@ ESPHome device on 10.0.30.x.
 
 | Path | Change |
 |---|---|
-| `infra/sw_core/` | rewritten in phase 8 to describe what is on the switch, with import blocks: per-interface bridge ports (the default bridge was kept), the VLAN table from section 2, management on a VLAN 20 interface at 10.0.20.2, services and certificates. Drops the old `ether1` management address and the sfp23 1G pin. |
-| `infra/sw_access_poe/` | new stack, written the same way in phase 8 |
-| `infra/secrets.sops.yaml` | new passwords for both switches and `sw_access_poe` credentials. The TrueNAS endpoint is `storage-mgmt.lan` (done). |
+| `infra/sw_core/` | rewritten in phase 8 to describe what is on the switch, with import blocks: per-interface bridge ports (the default bridge was kept), the VLAN table from section 2, management on a VLAN 20 interface at 10.0.20.2, services and certificates. Drops the old `ether1` management address and the sfp23 1G pin. Done. |
+| `infra/sw_access_poe/` | new stack, written the same way in phase 8. Done. |
+| `infra/secrets.sops.yaml` | new passwords for both switches and `sw_access_poe` credentials, and the TrueNAS endpoint `storage-mgmt.lan`. Done. |
 | `.mcp.json`, `.codex/config.toml`, `.pi/mcp.json` | replace `MIKROTIK_HOST`, `MIKROTIK_USERNAME` and `MIKROTIK_PASSWORD` with `MIKROTIK_INVENTORY`, a YAML or JSON list of `{title, host, username, password}` for both switches, kept in the mise env (done; the inventory itself lives in `.env`). The UniFi MCP needs no change. |
 | `talos/patches/` | kubelet node IP and etcd subnet pins, `bond0.41` per node |
 | `kubernetes/apps/kube-system/cilium/` | `devices` (`bond0.42`, `bond0.41`), L2 announcements on `bond0.42` only |
@@ -622,9 +630,6 @@ ESPHome device on 10.0.30.x.
   firmware 8.8.14; the cause is not known.
 - That UDM port 4 hands a laptop a 10.0.20.x lease. The port is set and
   active, and nothing has been plugged into it yet.
-- That the RouterOS provider can import every object on the switches, ideally
-  by a field such as `name=bridge` rather than by RouterOS ID, including the
-  default-config bridge ports.
 - That the MikroTik MCP's safe mode rolls a change back when the session is
   cut off. In phase 3 it held across separate tool calls and committed
   cleanly, but the rollback itself was never triggered. The scheduler job
