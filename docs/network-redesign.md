@@ -293,7 +293,7 @@ sends untagged until phase 4.
 |---|---|
 | UDM Pro | Networks done: Online IoT and Internode deleted, Cameras on VLAN 31 and 10.0.31.0/24, Offline IoT renamed IoT, Internal Services renamed Servers, router advertisements on Trusted only. mDNS reflects Trusted, IoT and Servers. Still open: WireGuard on 192.168.3.0/24, and the old Internal and Untrusted zones (phase 6). |
 | UDM ports | 1 NAS management (10.0.20.40). 2-3 disabled, with the node onboard NICs cabled to them. 4 Management, active, not yet tested with a laptop. 5 and 9 disabled. 6 ap-office on the AP profile (untagged 20, tagged 10, 30, 31). 7 Home Assistant, which tags VLAN 40 itself. 8 JetKVM (10.0.20.180 by DHCP). 11 trunk to `sw-core` sfp23: tagged 20, 30, 31, 40, 42, untagged Trusted. |
-| Switches | `sw-access-poe` is configured (phase 3): VLAN filtering on, managed at 10.0.20.3 on VLAN 20, PDUs on 10.0.20.20-22. `sw-core` is still a wiped, plain bridge with a DHCP lease on Trusted, 10.0.10.117. Their OpenTofu state describes objects that no longer exist. |
+| Switches | `sw-access-poe` is configured (phase 3): VLAN filtering on, managed at 10.0.20.3 on VLAN 20, PDUs on 10.0.20.20-22. `sw-core` is still a plain bridge with VLAN filtering off, but has its management address, 10.0.20.2 on VLAN 20 (phase 4 step 1), and no address on Trusted. Both run RouterOS 7.25.2. Their OpenTofu state describes objects that no longer exist. |
 | NAS | `bond0` (failover, both 10G links), VLAN 40 with a bridge holding 10.0.40.40, VLAN 41 with 10.0.41.40. NFS on both addresses, exports allow 10.0.42.0/24 and 10.0.41.0/24. Admin UI on 10.0.20.40 only. |
 | Cluster | Up. Both nodes `Ready` on 10.0.42.3 and 10.0.42.4, NFS mounted from 10.0.40.40. |
 | Wi-Fi | ap-office on UDM port 6 is the only AP until the attic has ethernet. `hello world` carries the IoT devices; `thingernet` exists on VLAN 30 with no clients. The U7 Pro XG is offline. |
@@ -312,8 +312,7 @@ deletions are planned. If one is ever needed, expect to power-cycle the AP.
 2. Write the repo changes in section 11 on a branch, except the switch stacks,
    which phase 8 writes from what is on the switches. Do not apply. The branch
    is `network-redesign`; the TrueNAS changes on it are already applied.
-3. Put the same RouterOS version on both switches. `sw-core` ran 7.24.2 before
-   the wipe.
+3. Put the same RouterOS version on both switches. Done: both run 7.25.2.
 
 ## 10. Bring-up
 
