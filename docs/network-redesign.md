@@ -163,11 +163,17 @@ What changes from today (the UDM still runs the old networks):
 About 19 headless devices sit on `hello world` today and have to move to
 `thingernet`:
 
-- ESPHome devices: add `thingernet` as the preferred network and keep
-  `hello world` as a fallback, then OTA them. This happens last (phase 10),
-  device by device as they are found and set up. Until then a temporary policy
-  lets Home Assistant reach them on Trusted. Remove each fallback once the
-  device is on `thingernet`.
+- ESPHome devices stay on `hello world` with the credentials they already
+  have. A per-device network override in UniFi (set by MAC address) places
+  each one on IoT (30). That also covers devices still in moving boxes: the
+  controller knows their MAC addresses, so they land on IoT the first time
+  they power on. All of them are in the `ESPHome` client group, which is the
+  list to check overrides against. A device the controller has never seen
+  lands on Trusted until it gets an override. Reflashing them onto
+  `thingernet` (phase 10) is optional.
+- Home Assistant stores each ESPHome device's address and does not follow a
+  move by itself. Point the device's entry at `<name>.lan` once it shows up
+  on IoT.
 - Wi-Fi cameras leave `Cat Cam` for `thingernet` but stay on VLAN 31.
   `thingernet` uses private pre-shared keys: the main key maps to IoT (30), a
   second key used only by cameras maps to Cameras (31). Fallback if that is not
@@ -219,10 +225,10 @@ Storage (41) is not in this table because the router has no interface in it.
   fans. Add by device as needed. Likely additions, from Home Assistant's
   device list: the Cast devices, the Android TV and webOS TVs, HEOS and the
   Bambu printer.
-- Temporary: Home Assistant (10.0.40.31) to Trusted, so it reaches the ESPHome
-  devices still on `hello world`. Removed in phase 10 once no headless device
-  is left there. That includes the non-ESPHome devices Home Assistant reaches
-  on Trusted today, such as HEOS and GaggiMate.
+- Temporary: Home Assistant (10.0.40.31) to Trusted, for the non-ESPHome
+  devices it still reaches there, such as HEOS and GaggiMate. Removed once
+  those are on IoT, either re-paired onto `thingernet` or given the same
+  per-device override. The ESPHome devices no longer need it.
 - No port forwards. Ingress stays on the Cloudflare tunnel and towonel.
 
 ## 7. Other services
@@ -296,7 +302,7 @@ between the UDM and the switches is tagged only.
 | Switches | Both configured, with VLAN filtering on and RouterOS 7.25.2. `sw-core` is the spanning tree root, managed at 10.0.20.2; `sw-access-poe` is managed at 10.0.20.3, with the PDUs on 10.0.20.20-22. Unused ports are disabled. In RouterOS the `sw-core` ports are named `sfp-sfpplus1` to `sfp-sfpplus24`. Their OpenTofu state describes objects that no longer exist (phase 8). |
 | NAS | `bond0` (failover, both 10G links), VLAN 40 with a bridge holding 10.0.40.40, VLAN 41 with 10.0.41.40. NFS on both addresses, exports allow 10.0.42.0/24 and 10.0.41.0/24. Admin UI on 10.0.20.40 only. |
 | Cluster | Up. Both nodes `Ready` on 10.0.42.3 and 10.0.42.4, NFS mounted from 10.0.40.40. |
-| Wi-Fi | ap-office on UDM port 6 is the only AP until the attic has ethernet. `hello world` carries the IoT devices; `thingernet` exists on VLAN 30 with no clients. The U7 Pro XG is offline. |
+| Wi-Fi | ap-office on UDM port 6 is the only AP until the attic has ethernet. `hello world` carries people and, through per-device overrides onto IoT, the ESPHome devices. Other headless devices are still on it as Trusted clients. `thingernet` exists on VLAN 30 with no clients. The U7 Pro XG is offline. |
 | Dropped | `sw-util`, unused for now and removed from UniFi. |
 
 **Deleting a network hangs ap-office.** Both network deletions put the AP
@@ -515,7 +521,9 @@ Check: a second `terragrunt plan` in both stacks is empty.
 2. Replace `network.md` with the tables in this document and update
    `docs/hardware/inventory.md`.
 
-**Phase 10: ESPHome onto thingernet.** Last, device by device as they are
+**Phase 10: ESPHome onto thingernet (optional).** The ESPHome devices are
+already on IoT through per-device overrides (section 5). This phase only
+matters for taking 2.4 GHz off `hello world`. Device by device, as they are
 found and set up.
 
 1. Re-key each ESPHome device: `thingernet` preferred, `hello world` as
