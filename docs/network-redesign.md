@@ -289,13 +289,13 @@ sends untagged until phase 4.
 
 | Part | Now |
 |---|---|
-| UDM Pro | Networks done: Online IoT and Internode deleted, Cameras on VLAN 31 and 10.0.31.0/24, Offline IoT renamed IoT, Internal Services renamed Servers, router advertisements on Trusted only. Still open: WireGuard on 192.168.3.0/24, mDNS still reflects Management, and the old Internal and Untrusted zones (phase 6). |
-| UDM ports | 1 NAS management (10.0.20.40). 2-3 disabled, with the node onboard NICs cabled to them. 4 Management, active, not yet tested with a laptop. 5 and 9 disabled. 6 ap-office, still on the old Trunk profile. 7 Home Assistant, which tags VLAN 40 itself. 8 JetKVM (10.0.20.180 by DHCP). 11 trunk to `sw-core` sfp23: tagged 20, 30, 31, 40, 42, untagged Trusted. |
+| UDM Pro | Networks done: Online IoT and Internode deleted, Cameras on VLAN 31 and 10.0.31.0/24, Offline IoT renamed IoT, Internal Services renamed Servers, router advertisements on Trusted only. mDNS reflects Trusted, IoT and Servers. Still open: WireGuard on 192.168.3.0/24, and the old Internal and Untrusted zones (phase 6). |
+| UDM ports | 1 NAS management (10.0.20.40). 2-3 disabled, with the node onboard NICs cabled to them. 4 Management, active, not yet tested with a laptop. 5 and 9 disabled. 6 ap-office on the AP profile (untagged 20, tagged 10, 30, 31). 7 Home Assistant, which tags VLAN 40 itself. 8 JetKVM (10.0.20.180 by DHCP). 11 trunk to `sw-core` sfp23: tagged 20, 30, 31, 40, 42, untagged Trusted. |
 | Switches | Wiped, plain bridges with VLAN filtering off. Both took DHCP leases on Trusted: `sw-core` 10.0.10.117, `sw-access-poe` 10.0.10.235. Their OpenTofu state describes objects that no longer exist. |
 | NAS | `bond0` (failover, both 10G links), VLAN 40 with a bridge holding 10.0.40.40, VLAN 41 with 10.0.41.40. NFS on both addresses, exports allow 10.0.42.0/24 and 10.0.41.0/24. Admin UI on 10.0.20.40 only. |
 | Cluster | Up. Both nodes `Ready` on 10.0.42.3 and 10.0.42.4, NFS mounted from 10.0.40.40. |
 | Wi-Fi | ap-office on UDM port 6 is the only AP until the attic has ethernet. `hello world` carries the IoT devices; `thingernet` exists on VLAN 30 with no clients. The U7 Pro XG is offline. |
-| Dropped | `sw-util`, unused for now. Still adopted in UniFi, offline. |
+| Dropped | `sw-util`, unused for now and removed from UniFi. |
 
 **Deleting a network hangs ap-office.** Both network deletions put the AP
 into its isolated state (LED steady blue, blinking off every few seconds) with
@@ -358,17 +358,17 @@ The zones and policies stay as they are until phase 6.
    Port 1 stays on Management.
    Port 11 tagged 10, 20, 30, 31, 40, 42, with native Trusted until phase 4 so
    the devices behind the flat switches keep their leases.
-   Port 6 is still open: ap-office tags its own management traffic (a
-   management VLAN override), so clear that override in the console before
-   the port goes to untagged 20.
+   An AP that tags its own management traffic (a network override on the
+   device) has that override cleared first; the port changes once the AP
+   stops answering on the tagged address.
 2. Networks: delete Online IoT and Internode, move Cameras to VLAN 31 and
    10.0.31.0/24, rename Offline IoT to IoT and Internal Services to Servers,
    move WireGuard to 10.0.60.0/24 and reissue the client configs. IPv6 and mDNS
-   per section 7. Still open: WireGuard and the mDNS scope, both in the
-   console.
+   per section 7. Still open: WireGuard, in the console.
 3. DNS records and DHCP reservations, private keys on `thingernet`, bands on
-   `hello world`. Forget `sw-util`. The DNS records are done; the rest is
-   open.
+   `hello world`. Forget `sw-util`. Done: the DNS records, reservations for
+   the NAS, JetKVM and PDUs, and `sw-util`. Open: reservations for the admin
+   devices, and the Wi-Fi settings.
 
 Check: `kubectl get nodes -o wide` answers and shows both nodes on 10.0.42.x,
 `talosctl -n 10.0.42.3 etcd status` is healthy, and a laptop on port 4 gets a
