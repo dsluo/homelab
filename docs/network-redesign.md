@@ -1,6 +1,6 @@
 # Network redesign plan
 
-Status: in progress. Phases 1 and 2 were applied on 2026-12-05, apart from
+Status: in progress. Phases 1 to 3 were applied on 2026-12-05 and 06, apart from
 the items section 9 lists as open. The plan page renders this file with
 tickable steps.
 
@@ -285,15 +285,15 @@ Garage stays where it is: CloudNative-PG backups and the OpenTofu state go to
 
 ## 9. Where things stand (2026-12-05, end of day)
 
-Phases 1 and 2 are applied. Both switches are still wiped and run as plain
-bridges, so anything untagged behind them lands on Trusted, which UDM port 11
+Phases 1 to 3 are applied. `sw-core` is still wiped and runs as a plain
+bridge, so anything untagged behind it lands on Trusted, which UDM port 11
 sends untagged until phase 4.
 
 | Part | Now |
 |---|---|
 | UDM Pro | Networks done: Online IoT and Internode deleted, Cameras on VLAN 31 and 10.0.31.0/24, Offline IoT renamed IoT, Internal Services renamed Servers, router advertisements on Trusted only. mDNS reflects Trusted, IoT and Servers. Still open: WireGuard on 192.168.3.0/24, and the old Internal and Untrusted zones (phase 6). |
 | UDM ports | 1 NAS management (10.0.20.40). 2-3 disabled, with the node onboard NICs cabled to them. 4 Management, active, not yet tested with a laptop. 5 and 9 disabled. 6 ap-office on the AP profile (untagged 20, tagged 10, 30, 31). 7 Home Assistant, which tags VLAN 40 itself. 8 JetKVM (10.0.20.180 by DHCP). 11 trunk to `sw-core` sfp23: tagged 20, 30, 31, 40, 42, untagged Trusted. |
-| Switches | Wiped, plain bridges with VLAN filtering off. `sw-core` holds a DHCP lease on Trusted, 10.0.10.117. `sw-access-poe` has its management address, 10.0.20.3 on VLAN 20 (phase 3 step 1), and no address on Trusted. Their OpenTofu state describes objects that no longer exist. |
+| Switches | `sw-access-poe` is configured (phase 3): VLAN filtering on, managed at 10.0.20.3 on VLAN 20, PDUs on 10.0.20.20-22. `sw-core` is still a wiped, plain bridge with a DHCP lease on Trusted, 10.0.10.117. Their OpenTofu state describes objects that no longer exist. |
 | NAS | `bond0` (failover, both 10G links), VLAN 40 with a bridge holding 10.0.40.40, VLAN 41 with 10.0.41.40. NFS on both addresses, exports allow 10.0.42.0/24 and 10.0.41.0/24. Admin UI on 10.0.20.40 only. |
 | Cluster | Up. Both nodes `Ready` on 10.0.42.3 and 10.0.42.4, NFS mounted from 10.0.40.40. |
 | Wi-Fi | ap-office on UDM port 6 is the only AP until the attic has ethernet. `hello world` carries the IoT devices; `thingernet` exists on VLAN 30 with no clients. The U7 Pro XG is offline. |
@@ -328,7 +328,10 @@ deletions are planned. If one is ever needed, expect to power-cycle the AP.
   move to their VLANs without being cut off. The other order would cut off
   everything untagged behind it until both switches were done.
 - **Switches directly, OpenTofu after.** Both switches are configured
-  directly, through the MikroTik MCP. Once everything works, phase 8 writes
+  directly, through the MikroTik MCP. The MCP edits port VLANs and the VLAN
+  table itself. It has no tool for VLAN filtering, spanning tree or scheduler
+  jobs, so those go in as short RouterOS scripts that it uploads and runs.
+  Once everything works, phase 8 writes
   OpenTofu to describe what is on the switches and imports it. The old state of
   both switches describes objects the wipe removed and is replaced.
 - **Safe mode for the live changes only.** RouterOS safe mode rolls a
@@ -615,9 +618,12 @@ ESPHome device on 10.0.30.x.
 - That the RouterOS provider can import every object on the switches, ideally
   by a field such as `name=bridge` rather than by RouterOS ID, including the
   default-config bridge ports.
-- That the MikroTik MCP's safe mode holds across separate tool calls, so a
-  change that cuts the session off is rolled back. The scheduler job in
-  phases 3 and 4 covers the VLAN filtering flip if it does not.
+- That the MikroTik MCP's safe mode rolls a change back when the session is
+  cut off. In phase 3 it held across separate tool calls and committed
+  cleanly, but the rollback itself was never triggered. The scheduler job
+  covers the VLAN filtering flip either way.
+- That a wall-drop port on `sw-access-poe` hands out a Trusted lease. Nothing
+  has been plugged into ether17-20 yet.
 - Whether the UAP-AC-Lite needs 24V passive PoE, and that the CRS328 will
   supply it on an auto port.
 - The exact Talos v1.14 fields for the node IP and etcd pins, and for a VLAN
