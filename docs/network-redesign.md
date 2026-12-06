@@ -133,6 +133,7 @@ What changes from today (the UDM still runs the old networks):
 | 10.0.20.20-22 | network-pdu, compute-pdu, backup-pdu |
 | 10.0.20.30 | JetKVM (today 10.0.20.180 by DHCP) |
 | 10.0.20.40 | NAS management: admin UI and API, on the onboard NIC |
+| 10.0.30.11 | Zigbee coordinator, wired to ap-office's second port |
 | 10.0.40.31 | Home Assistant |
 | 10.0.40.40 | NAS: SMB, Garage S3 on 3900, node exporter, default route |
 | 10.0.41.40 | NAS: NFS, later Ceph clients |
