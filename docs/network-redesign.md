@@ -205,7 +205,9 @@ Storage (41) is not in this table because the router has no interface in it.
 - Every zone reaches the Gateway for DNS, DHCP, NTP, mDNS and ping (Trusted
   also for ICMPv6 and DHCPv6). Everything else on the Gateway, which is the
   controller, the UI and SSH, is blocked for Trusted, IoT, Cameras and Servers.
-  Management and admin devices reach all of it.
+  Management and admin devices reach all of it. The block matches new
+  connections only. Answers to connections the UDM opens itself have to pass,
+  such as its forward of `crayon.club` lookups to 10.0.42.128.
 - A custom zone's built-in defaults: the Gateway and the internet are allowed,
   every other zone is blocked, and so is traffic between two networks of the
   same zone. That last one is why Servers has a "Servers to Servers" policy:
@@ -497,6 +499,11 @@ disabled and enabled only after the laptop had reached a switch through the
 admin-device policy, which proved the MAC match. Moving a network between
 zones did not disturb ap-office.
 
+One regression: for about 15 minutes `crayon.club` names did not resolve
+through the UDM. The Gateway block for Servers first matched every connection
+state, so it also dropped the answers from the cluster's DNS at 10.0.42.128.
+All four Gateway blocks now match new connections only.
+
 Check: a phone on `hello world` cannot open the JetKVM or `sw-core`'s admin
 page, an IoT device cannot reach the internet, and the NAS admin UI answers
 only from admin devices. From an admin device, `kubectl get nodes` and
@@ -652,9 +659,6 @@ ESPHome device on 10.0.30.x.
 - That an IoT device off the allowlist has no internet. The policies are in
   place; no such device was observed trying.
 - The WireGuard paths under the new zones. No client was connected.
-- `terragrunt plan` in `infra/truenas` after phase 6. The 1Password prompt
-  for the sops key timed out. The state bucket, the TrueNAS API host and both
-  switches answer the laptop.
 - Whether the media players Home Assistant shows as unavailable (the Denon
   receiver, two speakers, two TVs) were already offline before phase 6. No
   baseline was taken for them.
