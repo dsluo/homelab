@@ -12,8 +12,7 @@ UDM Pro   router, firewall, DHCP, DNS, WireGuard
   port 1     NAS onboard NIC        untagged 20               NAS management, 10.0.20.40
   port 2-3   disabled               reserved for the node onboard NICs, kept for a later bond fallback
   port 4     laptop port            untagged 20               wired access to Management
-  port 5     disabled
-  port 6     ap-downstairs          untagged 20, tagged 10,30,31   until the attic run
+  port 5-6   disabled
   port 7     Home Assistant         untagged 40
   port 8     JetKVM                 untagged 20
   port 9     disabled
@@ -26,7 +25,7 @@ sw-core   CRS326-24S+2Q+, management 10.0.20.2 in band
   sfp11      U7 Pro XG              untagged 20, tagged 10,30,31
   sfp24      10G DAC to sw-access-poe sfp1, tagged 10,20,30,31,40
 sw-access-poe   CRS328-24P-4S+, management 10.0.20.3 in band
-  ether1-4   APs                    untagged 20, tagged 10,30,31   PoE
+  ether1-4   APs: ap-downstairs on 1   untagged 20, tagged 10,30,31   PoE
   ether5-12  cameras                untagged 31                    PoE
   ether13-16 wired IoT              untagged 30                    PoE
   ether17-20 wall drops             untagged 10                    PoE off

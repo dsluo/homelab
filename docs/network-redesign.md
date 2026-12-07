@@ -36,8 +36,7 @@ UDM Pro   router, firewall, DHCP, DNS, WireGuard
   port 1     NAS onboard NIC        untagged 20               NAS management, 10.0.20.40
   port 2-3   disabled               reserved for the node onboard NICs, see section 12
   port 4     laptop port            untagged 20               wired access to Management
-  port 5     disabled
-  port 6     ap-downstairs          untagged 20, tagged 10,30,31   until the attic run
+  port 5-6   disabled
   port 7     Home Assistant         untagged 40
   port 8     JetKVM                 untagged 20
   port 9     disabled
@@ -50,7 +49,7 @@ sw-core   CRS326-24S+2Q+, management 10.0.20.2 in band
   sfp11      U7 Pro XG              untagged 20, tagged 10,30,31
   sfp24      10G DAC to sw-access-poe sfp1, tagged 10,20,30,31,40
 sw-access-poe   CRS328-24P-4S+, management 10.0.20.3 in band
-  ether1-4   APs                    untagged 20, tagged 10,30,31   PoE
+  ether1-4   APs: ap-downstairs on 1   untagged 20, tagged 10,30,31   PoE
   ether5-12  cameras                untagged 31                    PoE
   ether13-16 wired IoT              untagged 30                    PoE
   ether17-20 wall drops             untagged 10                    PoE off
@@ -319,11 +318,11 @@ between the UDM and the switches is tagged only.
 | Part | Now |
 |---|---|
 | UDM Pro | Networks done: Online IoT and Internode deleted, Cameras on VLAN 31 and 10.0.31.0/24, Offline IoT renamed IoT, Internal Services renamed Servers, router advertisements on Trusted only. mDNS reflects Trusted, IoT and Servers. Every network is in its new firewall zone with the section 6 policies. Still open: WireGuard on 192.168.3.0/24. |
-| UDM ports | 1 NAS management (10.0.20.40). 2-3 disabled, with the node onboard NICs cabled to them. 4 Management, active, not yet tested with a laptop. 5 and 9 disabled. 6 ap-downstairs on the AP profile (untagged 20, tagged 10, 30, 31). 7 Home Assistant, which tags VLAN 40 itself. 8 JetKVM (10.0.20.30). 11 trunk to `sw-core` sfp23: tagged 10, 20, 30, 31, 40, 42, nothing untagged. |
+| UDM ports | 1 NAS management (10.0.20.40). 2-3 disabled, with the node onboard NICs cabled to them. 4 Management, active, not yet tested with a laptop. 5, 6 and 9 disabled; 6 carried ap-downstairs until it moved to `sw-access-poe`. 7 Home Assistant, which tags VLAN 40 itself. 8 JetKVM (10.0.20.30). 11 trunk to `sw-core` sfp23: tagged 10, 20, 30, 31, 40, 42, nothing untagged. |
 | Switches | Both configured, with VLAN filtering on and RouterOS 7.25.2. `sw-core` is the spanning tree root, managed at 10.0.20.2; `sw-access-poe` is managed at 10.0.20.3, with the PDUs on 10.0.20.20-22. Unused ports are disabled. In RouterOS the `sw-core` ports are named `sfp-sfpplus1` to `sfp-sfpplus24`. Both are described in OpenTofu (`infra/sw_core`, `infra/sw_access_poe`), imported from the live switches, with empty plans. |
 | NAS | `bond0` (failover, both 10G links), VLAN 40 with a bridge holding 10.0.40.40, VLAN 41 with 10.0.41.40. NFS on 10.0.41.40 only, exports allow 10.0.41.0/24 only. Admin UI on 10.0.20.40 only. |
 | Cluster | Up. Both nodes `Ready` on 10.0.42.3 and 10.0.42.4, pinned there, with storage addresses 10.0.41.3 and 10.0.41.4 on `bond0.41`. NFS is mounted from 10.0.41.40 over the storage VLAN. Flux follows the `network-redesign` branch until the pull request merges. |
-| Wi-Fi | ap-downstairs on UDM port 6 is the only AP until the attic has ethernet. `hello world` carries people and, through per-device overrides onto IoT, the ESPHome devices. `thingernet` (2.4 and 5 GHz, WPA2) carries the devices re-paired so far: the ecobee, the printer, the scanner, the Sony TV's Wi-Fi side and the robot vacuum. A few headless devices are still on `hello world` as Trusted clients, among them gaggimate. The U7 Pro XG is offline. |
+| Wi-Fi | ap-downstairs on `sw-access-poe` ether1 is the only AP until the attic has ethernet. `hello world` carries people and, through per-device overrides onto IoT, the ESPHome devices. `thingernet` (2.4 and 5 GHz, WPA2) carries the devices re-paired so far: the ecobee, the printer, the scanner, the Sony TV's Wi-Fi side and the robot vacuum. A few headless devices are still on `hello world` as Trusted clients, among them gaggimate. The U7 Pro XG is offline. |
 | Dropped | `sw-util`, unused for now and removed from UniFi. |
 
 **Deleting a network hangs ap-downstairs.** Both network deletions put the AP
@@ -474,8 +473,8 @@ switches on the same RouterOS version.
 **Phase 5: APs and devices.**
 
 1. Give the APs their fixed addresses. Nothing needs a factory reset: the
-   controller kept its adoptions. ap-downstairs stays on UDM port 6 until the attic
-   has ethernet.
+   controller kept its adoptions. ap-downstairs started on UDM port 6 and has since moved
+   to `sw-access-poe` ether1.
 2. Plug in cameras, wired IoT and the PDUs' network ports per the
    `sw-access-poe` map.
 3. Re-pair the non-ESPHome devices onto `thingernet`.
@@ -490,6 +489,11 @@ ap-upstairs comes back: the controller
 still holds a management VLAN override of 20 for it, from the old network.
 Its `sw-core` port hands VLAN 20 out untagged, so with that override the AP
 would tag its management traffic and not reach the controller.
+
+ap-downstairs moved from UDM port 6 to `sw-access-poe` ether1 on 2026-12-07,
+without its injector: the switch's PoE+ runs the AP and its pass-through port,
+which powers the Zigbee coordinator (9.7 W for both). It came back by itself
+in about two minutes with every client, and UDM port 6 is disabled.
 
 Step 3, one trap: the robot vacuum (a Dreame running Valetudo) keeps every
 Wi-Fi network it has joined, with equal priority, and picks again on each
@@ -670,9 +674,8 @@ ESPHome device on 10.0.30.x.
   UDM, which the Servers zone cannot reach under section 6. It stays broken
   after phase 6 until a policy allows 10.0.40.31 to the Gateway on TCP 443.
 - **Guest Wi-Fi.** VLAN 50 is reserved.
-- **Access points.** ap-downstairs covers the house from UDM port 6 until the
-  attic has ethernet. Then an AP goes up there and ap-downstairs moves to an AP
-  port on `sw-access-poe`. For new APs, both the U7 In-Wall and the U7 Pro Wall
+- **Access points.** ap-downstairs covers the house from `sw-access-poe`
+  ether1 until the attic has ethernet. Then an AP goes up there. For new APs, both the U7 In-Wall and the U7 Pro Wall
   run on the CRS328's PoE+ and link at 1G there. The In-Wall has no 6 GHz and
   adds two switch ports. The Pro Wall adds 6 GHz. Keep the U7 Pro XG, and
   replace the UAP-AC-Lite first.
