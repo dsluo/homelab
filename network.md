@@ -64,7 +64,7 @@ open.
 | 10.0.20.1 | UDM Pro |
 | 10.0.20.2 | sw-core (VLAN 20 interface on the bridge, in band over the uplink) |
 | 10.0.20.3 | sw-access-poe |
-| 10.0.20.10-12 | APs (rename for the new rooms) |
+| 10.0.20.10-12 | APs: ap-upstairs on .10, ap-downstairs on .12 |
 | 10.0.20.20-22 | network-pdu, compute-pdu, backup-pdu |
 | 10.0.20.30 | JetKVM |
 | 10.0.20.40 | NAS management: admin UI and API, on the onboard NIC |

@@ -129,7 +129,7 @@ What changes from today (the UDM still runs the old networks):
 | 10.0.20.1 | UDM Pro |
 | 10.0.20.2 | sw-core (VLAN 20 interface on the bridge, in band over the uplink) |
 | 10.0.20.3 | sw-access-poe |
-| 10.0.20.10-12 | APs (rename for the new rooms) |
+| 10.0.20.10-12 | APs: ap-upstairs on .10, ap-downstairs on .12 |
 | 10.0.20.20-22 | network-pdu, compute-pdu, backup-pdu |
 | 10.0.20.30 | JetKVM |
 | 10.0.20.40 | NAS management: admin UI and API, on the onboard NIC |
@@ -479,8 +479,9 @@ switches on the same RouterOS version.
 
 Step 1 was already in place when checked on 2026-12-07: ap-downstairs (the
 U7 In-Wall, called ap-office until then) is static on 10.0.20.12 and
-ap-living (the U7 Pro XG, offline) on 10.0.20.10. The UAP-AC-Lite is no
-longer adopted. One thing to fix before ap-living comes back: the controller
+ap-upstairs (the U7 Pro XG, offline, called ap-living until then) on
+10.0.20.10. The UAP-AC-Lite is no longer adopted. One thing to fix before
+ap-upstairs comes back: the controller
 still holds a management VLAN override of 20 for it, from the old network.
 Its `sw-core` port hands VLAN 20 out untagged, so with that override the AP
 would tag its management traffic and not reach the controller.
