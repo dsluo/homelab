@@ -512,6 +512,11 @@ without its injector: the switch's PoE+ runs the AP and its pass-through port,
 which powers the Zigbee coordinator (9.7 W for both). It came back by itself
 in about two minutes with every client, and UDM port 6 is disabled.
 
+Step 3, the Sony TV: it is on Wi-Fi and stays there for now, so the name
+`sony-x90cl.lan` and a reservation of 10.0.30.232 belong to its Wi-Fi side.
+The wired side keeps its 10.0.30.10 reservation without a name. Home
+Assistant's Android TV Remote entry uses the name, not an address.
+
 Step 3, one trap: the robot vacuum (a Dreame running Valetudo) keeps every
 Wi-Fi network it has joined, with equal priority, and picks again on each
 scan. With `hello world` and `thingernet` at the same strength from one AP it
