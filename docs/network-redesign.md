@@ -240,8 +240,8 @@ Storage (41) is not in this table because the router has no interface in it.
   way the request came in, so the router sees them come from the Servers
   zone. Under the new zones that broke the UI until a reply-only policy was
   added: Servers to Trusted, source 10.0.20.40, established connections only.
-- IoT internet allowlist to start with: Litter-Robot 4 and the Sony TV,
-  matched by MAC address in one policy. NTP is open to all of IoT and
+- IoT internet allowlist to start with: Litter-Robot 4, the Sony TV and the
+  ecobee thermostat, matched by MAC address in one policy. NTP is open to all of IoT and
   Cameras. Add by device as needed. Likely additions, from Home Assistant's
   device list: the Cast devices, the Android TV and webOS TVs, HEOS and the
   Bambu printer.
