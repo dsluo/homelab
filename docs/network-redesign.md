@@ -1,6 +1,6 @@
 # Network redesign plan
 
-Status: in progress. Phases 1 to 4, 6 and 8 were applied on 2026-12-05 and 06, apart from
+Status: in progress. Phases 1 to 4 and 6 to 8 were applied on 2026-12-05 and 06, apart from
 the items section 9 lists as open. The plan page renders this file with
 tickable steps.
 
@@ -308,7 +308,7 @@ Garage stays where it is: CloudNative-PG backups and the OpenTofu state go to
 
 ## 9. Where things stand (2026-12-06, end of day)
 
-Phases 1 to 4, 6 and 8 are applied, and phase 7 as far as step 2. Both switches filter VLANs, and every link
+Phases 1 to 4 and 6 to 8 are applied. Both switches filter VLANs, and every link
 between the UDM and the switches is tagged only.
 
 | Part | Now |
@@ -317,7 +317,7 @@ between the UDM and the switches is tagged only.
 | UDM ports | 1 NAS management (10.0.20.40). 2-3 disabled, with the node onboard NICs cabled to them. 4 Management, active, not yet tested with a laptop. 5 and 9 disabled. 6 ap-office on the AP profile (untagged 20, tagged 10, 30, 31). 7 Home Assistant, which tags VLAN 40 itself. 8 JetKVM (10.0.20.180 by DHCP). 11 trunk to `sw-core` sfp23: tagged 10, 20, 30, 31, 40, 42, nothing untagged. |
 | Switches | Both configured, with VLAN filtering on and RouterOS 7.25.2. `sw-core` is the spanning tree root, managed at 10.0.20.2; `sw-access-poe` is managed at 10.0.20.3, with the PDUs on 10.0.20.20-22. Unused ports are disabled. In RouterOS the `sw-core` ports are named `sfp-sfpplus1` to `sfp-sfpplus24`. Both are described in OpenTofu (`infra/sw_core`, `infra/sw_access_poe`), imported from the live switches, with empty plans. |
 | NAS | `bond0` (failover, both 10G links), VLAN 40 with a bridge holding 10.0.40.40, VLAN 41 with 10.0.41.40. NFS on both addresses, exports allow 10.0.42.0/24 and 10.0.41.0/24. Admin UI on 10.0.20.40 only. |
-| Cluster | Up. Both nodes `Ready` on 10.0.42.3 and 10.0.42.4, pinned there, with storage addresses 10.0.41.3 and 10.0.41.4 on `bond0.41`. NFS is still mounted from 10.0.40.40 until phase 7 step 4. |
+| Cluster | Up. Both nodes `Ready` on 10.0.42.3 and 10.0.42.4, pinned there, with storage addresses 10.0.41.3 and 10.0.41.4 on `bond0.41`. NFS is mounted from 10.0.41.40 over the storage VLAN. Flux follows the `network-redesign` branch until the pull request merges. |
 | Wi-Fi | ap-office on UDM port 6 is the only AP until the attic has ethernet. `hello world` carries people and, through per-device overrides onto IoT, the ESPHome devices. Other headless devices are still on it as Trusted clients. `thingernet` exists on VLAN 30 with no clients. The U7 Pro XG is offline. |
 | Dropped | `sw-util`, unused for now and removed from UniFi. |
 
@@ -533,8 +533,20 @@ is a second `VLANConfig` with no route. Neither needed a reboot. Both nodes
 still register as 10.0.42.x and reach 10.0.41.40 on the NFS port without the
 router. Try mode works as hoped, with one catch: Talos reverts the patch after
 a minute, and an apply inside that minute changes nothing because topf sees no
-difference. To keep a tried patch, wait for the revert and apply again. Steps
-3 and 4 are written on the branch and not deployed.
+difference. To keep a tried patch, wait for the revert and apply again.
+
+Steps 3 and 4 done 2026-12-06, not by merging: the branch was rebased onto
+`main` and Flux was pointed at it with `just flux-branch`. Flux stays on the
+branch until the pull request merges; `just flux-branch-reset` after that.
+Cilium lists `bond0.42` (direct routing) and `bond0.41`, masquerades on both,
+and announces VIPs on `bond0.42` only. A pod reaches 10.0.41.40.
+
+The NFS move needed one more push on talos0. Its apps restarted one by one,
+and each new mount reused the connection the older mounts still held to
+10.0.40.40, because the kernel's NFS client treats both NAS addresses as one
+server. The mounts only moved once no NFS mount was left on the node: all
+seven apps scaled to zero together, then back. A node reboot does the same.
+All eight mounts now run from 10.0.41.x to 10.0.41.40.
 
 Check: `kubectl get nodes -o wide` shows 10.0.42.x addresses, NFS mounts on a
 node show 10.0.41.40, CloudNative-PG backups to Garage still succeed, and the
@@ -591,8 +603,8 @@ ESPHome device on 10.0.30.x.
 | `infra/secrets.sops.yaml` | new passwords for both switches and `sw_access_poe` credentials, and the TrueNAS endpoint `storage-mgmt.lan`. Done. |
 | `.mcp.json`, `.codex/config.toml`, `.pi/mcp.json` | replace `MIKROTIK_HOST`, `MIKROTIK_USERNAME` and `MIKROTIK_PASSWORD` with `MIKROTIK_INVENTORY`, a YAML or JSON list of `{title, host, username, password}` for both switches, kept in the mise env (done; the inventory itself lives in `.env`). The UniFi MCP needs no change. |
 | `talos/patches/` | kubelet node IP and etcd subnet pins, `bond0.41` per node. Done, applied. |
-| `kubernetes/apps/kube-system/cilium/` | `devices` (`bond0.42`, `bond0.41`), L2 announcements on `bond0.42` only. Written, not deployed. |
-| every `server: storage.lan` NFS volume | `storage-nfs.lan` (paperless, frigate, the media apps, the kopiur repository). Written, not deployed. |
+| `kubernetes/apps/kube-system/cilium/` | `devices` (`bond0.42`, `bond0.41`), L2 announcements on `bond0.42` only. Done, deployed from the branch. |
+| every `server: storage.lan` NFS volume | `storage-nfs.lan` (paperless, frigate, the media apps, the kopiur repository). Done, deployed from the branch. |
 | `infra/truenas/shares.tf` | export networks (done, applied) |
 | `network.md`, `docs/hardware/inventory.md` | rewrite to match; mark `sw-util` as unused |
 
@@ -683,10 +695,10 @@ ESPHome device on 10.0.30.x.
   has been plugged into ether17-20 yet.
 - Whether the UAP-AC-Lite needs 24V passive PoE, and that the CRS328 will
   supply it on an auto port.
-- That a pod can reach 10.0.41.x once `bond0.41` is in Cilium's `devices`.
-  The Cilium docs confirm masquerading happens only on managed devices. The
-  end-to-end path was not tested, and the Rook docs do not spell out which of
-  its pods need the Ceph public network.
+- Which of Rook's pods need the Ceph public network. The Rook docs do not
+  spell it out. A pod does reach 10.0.41.x through the node.
+- A CloudNative-PG base backup to Garage since phase 7. Continuous archiving
+  reports healthy; no scheduled backup has run yet.
 - That UniFi private pre-shared keys work on `thingernet` as planned (WPA2, a
   key per VLAN) and that the 2.4 GHz cameras join with them.
 - The ISP line speed. The handoff is a 1G link with a public IPv4
