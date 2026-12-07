@@ -240,8 +240,9 @@ Storage (41) is not in this table because the router has no interface in it.
   way the request came in, so the router sees them come from the Servers
   zone. Under the new zones that broke the UI until a reply-only policy was
   added: Servers to Trusted, source 10.0.20.40, established connections only.
-- IoT internet allowlist to start with: Litter-Robot 4, the Sony TV and the
-  ecobee thermostat, matched by MAC address in one policy. NTP is open to all of IoT and
+- IoT internet allowlist to start with: Litter-Robot 4, the Sony TV (its wired
+  and its Wi-Fi address) and the ecobee thermostat, matched by MAC address in
+  one policy. NTP is open to all of IoT and
   Cameras. Add by device as needed. Likely additions, from Home Assistant's
   device list: the Cast devices, the Android TV and webOS TVs, HEOS and the
   Bambu printer.
@@ -322,7 +323,7 @@ between the UDM and the switches is tagged only.
 | Switches | Both configured, with VLAN filtering on and RouterOS 7.25.2. `sw-core` is the spanning tree root, managed at 10.0.20.2; `sw-access-poe` is managed at 10.0.20.3, with the PDUs on 10.0.20.20-22. Unused ports are disabled. In RouterOS the `sw-core` ports are named `sfp-sfpplus1` to `sfp-sfpplus24`. Both are described in OpenTofu (`infra/sw_core`, `infra/sw_access_poe`), imported from the live switches, with empty plans. |
 | NAS | `bond0` (failover, both 10G links), VLAN 40 with a bridge holding 10.0.40.40, VLAN 41 with 10.0.41.40. NFS on 10.0.41.40 only, exports allow 10.0.41.0/24 only. Admin UI on 10.0.20.40 only. |
 | Cluster | Up. Both nodes `Ready` on 10.0.42.3 and 10.0.42.4, pinned there, with storage addresses 10.0.41.3 and 10.0.41.4 on `bond0.41`. NFS is mounted from 10.0.41.40 over the storage VLAN. Flux follows the `network-redesign` branch until the pull request merges. |
-| Wi-Fi | ap-downstairs on UDM port 6 is the only AP until the attic has ethernet. `hello world` carries people and, through per-device overrides onto IoT, the ESPHome devices. Other headless devices are still on it as Trusted clients. `thingernet` exists on VLAN 30 with no clients. The U7 Pro XG is offline. |
+| Wi-Fi | ap-downstairs on UDM port 6 is the only AP until the attic has ethernet. `hello world` carries people and, through per-device overrides onto IoT, the ESPHome devices. `thingernet` (2.4 and 5 GHz, WPA2) carries the devices re-paired so far: the ecobee, the printer and the scanner. A few headless devices are still on `hello world` as Trusted clients, among them the Sony TV on Wi-Fi and gaggimate. The U7 Pro XG is offline. |
 | Dropped | `sw-util`, unused for now and removed from UniFi. |
 
 **Deleting a network hangs ap-downstairs.** Both network deletions put the AP
