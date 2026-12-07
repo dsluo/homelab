@@ -13,7 +13,7 @@ UDM Pro   router, firewall, DHCP, DNS, WireGuard
   port 2-3   disabled               reserved for the node onboard NICs, kept for a later bond fallback
   port 4     laptop port            untagged 20               wired access to Management
   port 5     disabled
-  port 6     ap-office              untagged 20, tagged 10,30,31   until the attic run
+  port 6     ap-downstairs          untagged 20, tagged 10,30,31   until the attic run
   port 7     Home Assistant         untagged 40
   port 8     JetKVM                 untagged 20
   port 9     disabled
@@ -68,7 +68,7 @@ open.
 | 10.0.20.20-22 | network-pdu, compute-pdu, backup-pdu |
 | 10.0.20.30 | JetKVM |
 | 10.0.20.40 | NAS management: admin UI and API, on the onboard NIC |
-| 10.0.30.11 | Zigbee coordinator, wired to ap-office's second port |
+| 10.0.30.11 | Zigbee coordinator, wired to ap-downstairs's second port |
 | 10.0.40.31 | Home Assistant |
 | 10.0.40.40 | NAS: SMB, Garage S3 on 3900, node exporter, default route |
 | 10.0.41.40 | NAS: NFS, later Ceph clients |

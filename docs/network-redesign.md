@@ -37,7 +37,7 @@ UDM Pro   router, firewall, DHCP, DNS, WireGuard
   port 2-3   disabled               reserved for the node onboard NICs, see section 12
   port 4     laptop port            untagged 20               wired access to Management
   port 5     disabled
-  port 6     ap-office              untagged 20, tagged 10,30,31   until the attic run
+  port 6     ap-downstairs          untagged 20, tagged 10,30,31   until the attic run
   port 7     Home Assistant         untagged 40
   port 8     JetKVM                 untagged 20
   port 9     disabled
@@ -133,7 +133,7 @@ What changes from today (the UDM still runs the old networks):
 | 10.0.20.20-22 | network-pdu, compute-pdu, backup-pdu |
 | 10.0.20.30 | JetKVM |
 | 10.0.20.40 | NAS management: admin UI and API, on the onboard NIC |
-| 10.0.30.11 | Zigbee coordinator, wired to ap-office's second port |
+| 10.0.30.11 | Zigbee coordinator, wired to ap-downstairs's second port |
 | 10.0.40.31 | Home Assistant |
 | 10.0.40.40 | NAS: SMB, Garage S3 on 3900, node exporter, default route |
 | 10.0.41.40 | NAS: NFS, later Ceph clients |
@@ -314,14 +314,14 @@ between the UDM and the switches is tagged only.
 | Part | Now |
 |---|---|
 | UDM Pro | Networks done: Online IoT and Internode deleted, Cameras on VLAN 31 and 10.0.31.0/24, Offline IoT renamed IoT, Internal Services renamed Servers, router advertisements on Trusted only. mDNS reflects Trusted, IoT and Servers. Every network is in its new firewall zone with the section 6 policies. Still open: WireGuard on 192.168.3.0/24. |
-| UDM ports | 1 NAS management (10.0.20.40). 2-3 disabled, with the node onboard NICs cabled to them. 4 Management, active, not yet tested with a laptop. 5 and 9 disabled. 6 ap-office on the AP profile (untagged 20, tagged 10, 30, 31). 7 Home Assistant, which tags VLAN 40 itself. 8 JetKVM (10.0.20.30). 11 trunk to `sw-core` sfp23: tagged 10, 20, 30, 31, 40, 42, nothing untagged. |
+| UDM ports | 1 NAS management (10.0.20.40). 2-3 disabled, with the node onboard NICs cabled to them. 4 Management, active, not yet tested with a laptop. 5 and 9 disabled. 6 ap-downstairs on the AP profile (untagged 20, tagged 10, 30, 31). 7 Home Assistant, which tags VLAN 40 itself. 8 JetKVM (10.0.20.30). 11 trunk to `sw-core` sfp23: tagged 10, 20, 30, 31, 40, 42, nothing untagged. |
 | Switches | Both configured, with VLAN filtering on and RouterOS 7.25.2. `sw-core` is the spanning tree root, managed at 10.0.20.2; `sw-access-poe` is managed at 10.0.20.3, with the PDUs on 10.0.20.20-22. Unused ports are disabled. In RouterOS the `sw-core` ports are named `sfp-sfpplus1` to `sfp-sfpplus24`. Both are described in OpenTofu (`infra/sw_core`, `infra/sw_access_poe`), imported from the live switches, with empty plans. |
 | NAS | `bond0` (failover, both 10G links), VLAN 40 with a bridge holding 10.0.40.40, VLAN 41 with 10.0.41.40. NFS on 10.0.41.40 only, exports allow 10.0.41.0/24 only. Admin UI on 10.0.20.40 only. |
 | Cluster | Up. Both nodes `Ready` on 10.0.42.3 and 10.0.42.4, pinned there, with storage addresses 10.0.41.3 and 10.0.41.4 on `bond0.41`. NFS is mounted from 10.0.41.40 over the storage VLAN. Flux follows the `network-redesign` branch until the pull request merges. |
-| Wi-Fi | ap-office on UDM port 6 is the only AP until the attic has ethernet. `hello world` carries people and, through per-device overrides onto IoT, the ESPHome devices. Other headless devices are still on it as Trusted clients. `thingernet` exists on VLAN 30 with no clients. The U7 Pro XG is offline. |
+| Wi-Fi | ap-downstairs on UDM port 6 is the only AP until the attic has ethernet. `hello world` carries people and, through per-device overrides onto IoT, the ESPHome devices. Other headless devices are still on it as Trusted clients. `thingernet` exists on VLAN 30 with no clients. The U7 Pro XG is offline. |
 | Dropped | `sw-util`, unused for now and removed from UniFi. |
 
-**Deleting a network hangs ap-office.** Both network deletions put the AP
+**Deleting a network hangs ap-downstairs.** Both network deletions put the AP
 into its isolated state (LED steady blue, blinking off every few seconds) with
 its uplink down, and it stayed that way until it was power-cycled. Renames, a
 VLAN renumber and router advertisement changes did not trigger it. No more
@@ -469,7 +469,7 @@ switches on the same RouterOS version.
 **Phase 5: APs and devices.**
 
 1. Give the APs their fixed addresses. Nothing needs a factory reset: the
-   controller kept its adoptions. ap-office stays on UDM port 6 until the attic
+   controller kept its adoptions. ap-downstairs stays on UDM port 6 until the attic
    has ethernet.
 2. Plug in cameras, wired IoT and the PDUs' network ports per the
    `sw-access-poe` map.
@@ -497,7 +497,7 @@ reachable while networks sat on both sides, and were deleted at the end with
 the four old policies. The block on the Gateway for Trusted was created
 disabled and enabled only after the laptop had reached a switch through the
 admin-device policy, which proved the MAC match. Moving a network between
-zones did not disturb ap-office.
+zones did not disturb ap-downstairs.
 
 One regression: for about 15 minutes `crayon.club` names did not resolve
 through the UDM. The Gateway block for Servers first matched every connection
@@ -649,8 +649,8 @@ ESPHome device on 10.0.30.x.
   UDM, which the Servers zone cannot reach under section 6. It stays broken
   after phase 6 until a policy allows 10.0.40.31 to the Gateway on TCP 443.
 - **Guest Wi-Fi.** VLAN 50 is reserved.
-- **Access points.** ap-office covers the house from UDM port 6 until the
-  attic has ethernet. Then an AP goes up there and ap-office moves to an AP
+- **Access points.** ap-downstairs covers the house from UDM port 6 until the
+  attic has ethernet. Then an AP goes up there and ap-downstairs moves to an AP
   port on `sw-access-poe`. For new APs, both the U7 In-Wall and the U7 Pro Wall
   run on the CRS328's PoE+ and link at 1G there. The In-Wall has no 6 GHz and
   adds two switch ports. The Pro Wall adds 6 GHz. Keep the U7 Pro XG, and
@@ -691,7 +691,7 @@ ESPHome device on 10.0.30.x.
 - Whether the media players Home Assistant shows as unavailable (the Denon
   receiver, two speakers, two TVs) were already offline before phase 6. No
   baseline was taken for them.
-- Why ap-office hangs when a network is deleted (section 9). Seen twice on
+- Why ap-downstairs hangs when a network is deleted (section 9). Seen twice on
   firmware 8.8.14; the cause is not known.
 - That UDM port 4 hands a laptop a 10.0.20.x lease. The port is set and
   active, and nothing has been plugged into it yet.
