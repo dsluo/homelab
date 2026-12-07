@@ -30,3 +30,12 @@ addresses:
   - address: 10.0.42.4/24
 routes:
   - gateway: 10.0.42.1
+---
+# Storage VLAN: NFS now, Ceph later. Not routed, so no gateway.
+apiVersion: v1alpha1
+kind: VLANConfig
+name: bond0.41
+vlanID: 41
+parent: bond0
+addresses:
+  - address: 10.0.41.4/24
