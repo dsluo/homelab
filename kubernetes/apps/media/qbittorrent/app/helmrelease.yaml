@@ -181,7 +181,7 @@ spec:
               - path: /config
       media:
         type: nfs
-        server: storage.lan
+        server: storage-nfs.lan
         path: /mnt/warm/media/torrents
         advancedMounts:
           *app :

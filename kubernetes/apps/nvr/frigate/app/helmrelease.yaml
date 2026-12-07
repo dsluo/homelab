@@ -188,7 +188,7 @@ spec:
       # pod's root uid never reaches the NAS -- ownership there is fixed.
       media:
         type: nfs
-        server: storage.lan
+        server: storage-nfs.lan
         path: /mnt/hot/nvr
         globalMounts:
           - path: /media/frigate

@@ -112,7 +112,7 @@ spec:
         existingClaim: *app
       media:
         type: nfs
-        server: storage.lan
+        server: storage-nfs.lan
         path: /mnt/warm/media
       cache:
         type: emptyDir

@@ -79,7 +79,7 @@ spec:
       media:
         type: nfs
         path: /mnt/warm/media/media
-        server: storage.lan
+        server: storage-nfs.lan
         advancedMounts:
           jellyfin:
             jellyfin:

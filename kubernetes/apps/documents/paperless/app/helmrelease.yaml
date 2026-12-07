@@ -174,7 +174,7 @@ spec:
       nas:
         type: nfs
         path: /mnt/flash/scans
-        server: storage.lan
+        server: storage-nfs.lan
         advancedMounts:
           paperless:
             paperless:
