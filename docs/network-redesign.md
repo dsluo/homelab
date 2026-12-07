@@ -323,7 +323,7 @@ between the UDM and the switches is tagged only.
 | Switches | Both configured, with VLAN filtering on and RouterOS 7.25.2. `sw-core` is the spanning tree root, managed at 10.0.20.2; `sw-access-poe` is managed at 10.0.20.3, with the PDUs on 10.0.20.20-22. Unused ports are disabled. In RouterOS the `sw-core` ports are named `sfp-sfpplus1` to `sfp-sfpplus24`. Both are described in OpenTofu (`infra/sw_core`, `infra/sw_access_poe`), imported from the live switches, with empty plans. |
 | NAS | `bond0` (failover, both 10G links), VLAN 40 with a bridge holding 10.0.40.40, VLAN 41 with 10.0.41.40. NFS on 10.0.41.40 only, exports allow 10.0.41.0/24 only. Admin UI on 10.0.20.40 only. |
 | Cluster | Up. Both nodes `Ready` on 10.0.42.3 and 10.0.42.4, pinned there, with storage addresses 10.0.41.3 and 10.0.41.4 on `bond0.41`. NFS is mounted from 10.0.41.40 over the storage VLAN. Flux follows the `network-redesign` branch until the pull request merges. |
-| Wi-Fi | ap-downstairs on UDM port 6 is the only AP until the attic has ethernet. `hello world` carries people and, through per-device overrides onto IoT, the ESPHome devices. `thingernet` (2.4 and 5 GHz, WPA2) carries the devices re-paired so far: the ecobee, the printer and the scanner. A few headless devices are still on `hello world` as Trusted clients, among them the Sony TV on Wi-Fi and gaggimate. The U7 Pro XG is offline. |
+| Wi-Fi | ap-downstairs on UDM port 6 is the only AP until the attic has ethernet. `hello world` carries people and, through per-device overrides onto IoT, the ESPHome devices. `thingernet` (2.4 and 5 GHz, WPA2) carries the devices re-paired so far: the ecobee, the printer, the scanner, the Sony TV's Wi-Fi side and the robot vacuum. A few headless devices are still on `hello world` as Trusted clients, among them gaggimate. The U7 Pro XG is offline. |
 | Dropped | `sw-util`, unused for now and removed from UniFi. |
 
 **Deleting a network hangs ap-downstairs.** Both network deletions put the AP
@@ -490,6 +490,13 @@ ap-upstairs comes back: the controller
 still holds a management VLAN override of 20 for it, from the old network.
 Its `sw-core` port hands VLAN 20 out untagged, so with that override the AP
 would tag its management traffic and not reach the controller.
+
+Step 3, one trap: the robot vacuum (a Dreame running Valetudo) keeps every
+Wi-Fi network it has joined, with equal priority, and picks again on each
+scan. With `hello world` and `thingernet` at the same strength from one AP it
+hopped between them every half hour. Removing the old entry on the robot
+(`manager_ap.sh del_ap "hello world"` over SSH) fixed it. Expect the same from
+any device that remembers more than one network.
 
 Check: cameras hold 10.0.31.x leases, and Home Assistant reaches the ESPHome
 devices and the doorbell.
