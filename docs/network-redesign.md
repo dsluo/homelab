@@ -1,6 +1,6 @@
 # Network redesign plan
 
-Status: in progress. Phases 1 to 4 and 6 to 8 were applied on 2026-12-05 and 06, apart from
+Status: in progress. Phases 1 to 4 and 6 to 9 were applied on 2026-12-05 and 06, apart from
 the items section 9 lists as open. The plan page renders this file with
 tickable steps.
 
@@ -131,7 +131,7 @@ What changes from today (the UDM still runs the old networks):
 | 10.0.20.3 | sw-access-poe |
 | 10.0.20.10-12 | APs (rename for the new rooms) |
 | 10.0.20.20-22 | network-pdu, compute-pdu, backup-pdu |
-| 10.0.20.30 | JetKVM (today 10.0.20.180 by DHCP) |
+| 10.0.20.30 | JetKVM |
 | 10.0.20.40 | NAS management: admin UI and API, on the onboard NIC |
 | 10.0.30.11 | Zigbee coordinator, wired to ap-office's second port |
 | 10.0.40.31 | Home Assistant |
@@ -308,15 +308,15 @@ Garage stays where it is: CloudNative-PG backups and the OpenTofu state go to
 
 ## 9. Where things stand (2026-12-06, end of day)
 
-Phases 1 to 4 and 6 to 8 are applied. Both switches filter VLANs, and every link
+Phases 1 to 4 and 6 to 9 are applied. Both switches filter VLANs, and every link
 between the UDM and the switches is tagged only.
 
 | Part | Now |
 |---|---|
 | UDM Pro | Networks done: Online IoT and Internode deleted, Cameras on VLAN 31 and 10.0.31.0/24, Offline IoT renamed IoT, Internal Services renamed Servers, router advertisements on Trusted only. mDNS reflects Trusted, IoT and Servers. Every network is in its new firewall zone with the section 6 policies. Still open: WireGuard on 192.168.3.0/24. |
-| UDM ports | 1 NAS management (10.0.20.40). 2-3 disabled, with the node onboard NICs cabled to them. 4 Management, active, not yet tested with a laptop. 5 and 9 disabled. 6 ap-office on the AP profile (untagged 20, tagged 10, 30, 31). 7 Home Assistant, which tags VLAN 40 itself. 8 JetKVM (10.0.20.180 by DHCP). 11 trunk to `sw-core` sfp23: tagged 10, 20, 30, 31, 40, 42, nothing untagged. |
+| UDM ports | 1 NAS management (10.0.20.40). 2-3 disabled, with the node onboard NICs cabled to them. 4 Management, active, not yet tested with a laptop. 5 and 9 disabled. 6 ap-office on the AP profile (untagged 20, tagged 10, 30, 31). 7 Home Assistant, which tags VLAN 40 itself. 8 JetKVM (10.0.20.30). 11 trunk to `sw-core` sfp23: tagged 10, 20, 30, 31, 40, 42, nothing untagged. |
 | Switches | Both configured, with VLAN filtering on and RouterOS 7.25.2. `sw-core` is the spanning tree root, managed at 10.0.20.2; `sw-access-poe` is managed at 10.0.20.3, with the PDUs on 10.0.20.20-22. Unused ports are disabled. In RouterOS the `sw-core` ports are named `sfp-sfpplus1` to `sfp-sfpplus24`. Both are described in OpenTofu (`infra/sw_core`, `infra/sw_access_poe`), imported from the live switches, with empty plans. |
-| NAS | `bond0` (failover, both 10G links), VLAN 40 with a bridge holding 10.0.40.40, VLAN 41 with 10.0.41.40. NFS on both addresses, exports allow 10.0.42.0/24 and 10.0.41.0/24. Admin UI on 10.0.20.40 only. |
+| NAS | `bond0` (failover, both 10G links), VLAN 40 with a bridge holding 10.0.40.40, VLAN 41 with 10.0.41.40. NFS on 10.0.41.40 only, exports allow 10.0.41.0/24 only. Admin UI on 10.0.20.40 only. |
 | Cluster | Up. Both nodes `Ready` on 10.0.42.3 and 10.0.42.4, pinned there, with storage addresses 10.0.41.3 and 10.0.41.4 on `bond0.41`. NFS is mounted from 10.0.41.40 over the storage VLAN. Flux follows the `network-redesign` branch until the pull request merges. |
 | Wi-Fi | ap-office on UDM port 6 is the only AP until the attic has ethernet. `hello world` carries people and, through per-device overrides onto IoT, the ESPHome devices. Other headless devices are still on it as Trusted clients. `thingernet` exists on VLAN 30 with no clients. The U7 Pro XG is offline. |
 | Dropped | `sw-util`, unused for now and removed from UniFi. |
@@ -580,6 +580,10 @@ Check: a second `terragrunt plan` in both stacks is empty.
 2. Replace `network.md` with the tables in this document and update
    `docs/hardware/inventory.md`.
 
+Done 2026-12-06. NFS answers on 10.0.41.40 only, and the exports allow
+10.0.41.0/24 only. Until the pull request merges, `main` still names
+`storage.lan` for NFS, so Flux has to stay on the branch.
+
 **Phase 10: ESPHome onto thingernet (optional).** The ESPHome devices are
 already on IoT through per-device overrides (section 5). This phase only
 matters for taking 2.4 GHz off `hello world`. Device by device, as they are
@@ -605,8 +609,8 @@ ESPHome device on 10.0.30.x.
 | `talos/patches/` | kubelet node IP and etcd subnet pins, `bond0.41` per node. Done, applied. |
 | `kubernetes/apps/kube-system/cilium/` | `devices` (`bond0.42`, `bond0.41`), L2 announcements on `bond0.42` only. Done, deployed from the branch. |
 | every `server: storage.lan` NFS volume | `storage-nfs.lan` (paperless, frigate, the media apps, the kopiur repository). Done, deployed from the branch. |
-| `infra/truenas/shares.tf` | export networks (done, applied) |
-| `network.md`, `docs/hardware/inventory.md` | rewrite to match; mark `sw-util` as unused |
+| `infra/truenas/shares.tf` | export networks: 10.0.41.0/24 only since phase 9 (done, applied) |
+| `network.md`, `docs/hardware/inventory.md` | rewrite to match; mark `sw-util` as unused. Done. |
 
 ## 12. Later, not part of this bring-up
 
