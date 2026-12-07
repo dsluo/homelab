@@ -160,6 +160,10 @@ What changes from today (the UDM still runs the old networks):
 | `hello world` | 10 Trusted | 5 GHz, plus 6 GHz on APs that have it (2.4 optional) | WPA2/WPA3 | people only |
 | `thingernet` | 30 IoT, 31 Cameras | 2.4, 5 GHz | WPA2, private keys | every headless device; the camera key lands on 31 |
 
+2.4 GHz stays pinned to Wi-Fi channel 11 on every AP. The Zigbee network runs
+on Zigbee channel 11, which sits under Wi-Fi channel 1, and a scan on
+2026-12-07 showed strong non-Wi-Fi interference on channel 6.
+
 About 19 headless devices sit on `hello world` today and have to move to
 `thingernet`:
 
