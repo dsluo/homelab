@@ -7,7 +7,7 @@
 
 resource "truenas_nfs_share" "scans" {
   path          = truenas_dataset.scans.mountpoint
-  networks      = ["10.0.42.0/24", "10.0.41.0/24"]
+  networks      = ["10.0.41.0/24"]
   maproot_user  = "nobody"
   maproot_group = "nobody"
   enabled       = true
@@ -15,7 +15,7 @@ resource "truenas_nfs_share" "scans" {
 
 resource "truenas_nfs_share" "media" {
   path          = truenas_dataset.media.mountpoint
-  networks      = ["10.0.42.0/24", "10.0.41.0/24"]
+  networks      = ["10.0.41.0/24"]
   maproot_user  = "nobody"
   maproot_group = "nobody"
   enabled       = true
@@ -23,7 +23,7 @@ resource "truenas_nfs_share" "media" {
 
 resource "truenas_nfs_share" "kopia" {
   path     = truenas_dataset.kopia.mountpoint
-  networks = ["10.0.42.0/24", "10.0.41.0/24"]
+  networks = ["10.0.41.0/24"]
   # Every kopiur mover uid presents as the directory owner server-side, so repo
   # writes never depend on the per-app mover uid.
   mapall_user  = "volsync"
@@ -33,7 +33,7 @@ resource "truenas_nfs_share" "kopia" {
 
 resource "truenas_nfs_share" "nvr" {
   path         = truenas_dataset.nvr.mountpoint
-  networks     = ["10.0.42.0/24", "10.0.41.0/24"]
+  networks     = ["10.0.41.0/24"]
   mapall_user  = "frigate"
   mapall_group = "frigate"
   enabled      = true
