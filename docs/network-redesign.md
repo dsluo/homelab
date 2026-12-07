@@ -477,6 +477,14 @@ switches on the same RouterOS version.
 4. Re-point Home Assistant's Reolink doorbell entry, which is pinned to
    10.0.32.149, at the doorbell's new 10.0.31.x address.
 
+Step 1 was already in place when checked on 2026-12-07: ap-downstairs (the
+U7 In-Wall, called ap-office until then) is static on 10.0.20.12 and
+ap-living (the U7 Pro XG, offline) on 10.0.20.10. The UAP-AC-Lite is no
+longer adopted. One thing to fix before ap-living comes back: the controller
+still holds a management VLAN override of 20 for it, from the old network.
+Its `sw-core` port hands VLAN 20 out untagged, so with that override the AP
+would tag its management traffic and not reach the controller.
+
 Check: cameras hold 10.0.31.x leases, and Home Assistant reaches the ESPHome
 devices and the doorbell.
 
