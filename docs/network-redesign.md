@@ -308,7 +308,7 @@ Garage stays where it is: CloudNative-PG backups and the OpenTofu state go to
 
 ## 9. Where things stand (2026-12-06, end of day)
 
-Phases 1 to 4, 6 and 8 are applied. Both switches filter VLANs, and every link
+Phases 1 to 4, 6 and 8 are applied, and phase 7 as far as step 2. Both switches filter VLANs, and every link
 between the UDM and the switches is tagged only.
 
 | Part | Now |
@@ -317,7 +317,7 @@ between the UDM and the switches is tagged only.
 | UDM ports | 1 NAS management (10.0.20.40). 2-3 disabled, with the node onboard NICs cabled to them. 4 Management, active, not yet tested with a laptop. 5 and 9 disabled. 6 ap-office on the AP profile (untagged 20, tagged 10, 30, 31). 7 Home Assistant, which tags VLAN 40 itself. 8 JetKVM (10.0.20.180 by DHCP). 11 trunk to `sw-core` sfp23: tagged 10, 20, 30, 31, 40, 42, nothing untagged. |
 | Switches | Both configured, with VLAN filtering on and RouterOS 7.25.2. `sw-core` is the spanning tree root, managed at 10.0.20.2; `sw-access-poe` is managed at 10.0.20.3, with the PDUs on 10.0.20.20-22. Unused ports are disabled. In RouterOS the `sw-core` ports are named `sfp-sfpplus1` to `sfp-sfpplus24`. Both are described in OpenTofu (`infra/sw_core`, `infra/sw_access_poe`), imported from the live switches, with empty plans. |
 | NAS | `bond0` (failover, both 10G links), VLAN 40 with a bridge holding 10.0.40.40, VLAN 41 with 10.0.41.40. NFS on both addresses, exports allow 10.0.42.0/24 and 10.0.41.0/24. Admin UI on 10.0.20.40 only. |
-| Cluster | Up. Both nodes `Ready` on 10.0.42.3 and 10.0.42.4, NFS mounted from 10.0.40.40. |
+| Cluster | Up. Both nodes `Ready` on 10.0.42.3 and 10.0.42.4, pinned there, with storage addresses 10.0.41.3 and 10.0.41.4 on `bond0.41`. NFS is still mounted from 10.0.40.40 until phase 7 step 4. |
 | Wi-Fi | ap-office on UDM port 6 is the only AP until the attic has ethernet. `hello world` carries people and, through per-device overrides onto IoT, the ESPHome devices. Other headless devices are still on it as Trusted clients. `thingernet` exists on VLAN 30 with no clients. The U7 Pro XG is offline. |
 | Dropped | `sw-util`, unused for now and removed from UniFi. |
 
@@ -527,6 +527,15 @@ nodes have been up since phase 1.
 4. Merge the NFS change (`storage.lan` to `storage-nfs.lan`). Only now, since
    Flux applies `main` and the mounts fail if the storage addresses are not up.
 
+Steps 1 and 2 done 2026-12-06 on both nodes. The pins are `nodeIP.validSubnets`
+in `KubeNodeConfig` and `cluster.etcd.advertisedSubnets`; the storage address
+is a second `VLANConfig` with no route. Neither needed a reboot. Both nodes
+still register as 10.0.42.x and reach 10.0.41.40 on the NFS port without the
+router. Try mode works as hoped, with one catch: Talos reverts the patch after
+a minute, and an apply inside that minute changes nothing because topf sees no
+difference. To keep a tried patch, wait for the revert and apply again. Steps
+3 and 4 are written on the branch and not deployed.
+
 Check: `kubectl get nodes -o wide` shows 10.0.42.x addresses, NFS mounts on a
 node show 10.0.41.40, CloudNative-PG backups to Garage still succeed, and the
 UDM shows no NFS traffic between VLANs.
@@ -581,9 +590,9 @@ ESPHome device on 10.0.30.x.
 | `infra/sw_access_poe/` | new stack, written the same way in phase 8. Done. |
 | `infra/secrets.sops.yaml` | new passwords for both switches and `sw_access_poe` credentials, and the TrueNAS endpoint `storage-mgmt.lan`. Done. |
 | `.mcp.json`, `.codex/config.toml`, `.pi/mcp.json` | replace `MIKROTIK_HOST`, `MIKROTIK_USERNAME` and `MIKROTIK_PASSWORD` with `MIKROTIK_INVENTORY`, a YAML or JSON list of `{title, host, username, password}` for both switches, kept in the mise env (done; the inventory itself lives in `.env`). The UniFi MCP needs no change. |
-| `talos/patches/` | kubelet node IP and etcd subnet pins, `bond0.41` per node |
-| `kubernetes/apps/kube-system/cilium/` | `devices` (`bond0.42`, `bond0.41`), L2 announcements on `bond0.42` only |
-| every `server: storage.lan` NFS volume | `storage-nfs.lan` (paperless, frigate, the media apps, the kopiur repository) |
+| `talos/patches/` | kubelet node IP and etcd subnet pins, `bond0.41` per node. Done, applied. |
+| `kubernetes/apps/kube-system/cilium/` | `devices` (`bond0.42`, `bond0.41`), L2 announcements on `bond0.42` only. Written, not deployed. |
+| every `server: storage.lan` NFS volume | `storage-nfs.lan` (paperless, frigate, the media apps, the kopiur repository). Written, not deployed. |
 | `infra/truenas/shares.tf` | export networks (done, applied) |
 | `network.md`, `docs/hardware/inventory.md` | rewrite to match; mark `sw-util` as unused |
 
@@ -674,12 +683,6 @@ ESPHome device on 10.0.30.x.
   has been plugged into ether17-20 yet.
 - Whether the UAP-AC-Lite needs 24V passive PoE, and that the CRS328 will
   supply it on an auto port.
-- The exact Talos v1.14 fields for the node IP and etcd pins, and for a VLAN
-  on the bond without a route. To be checked against the docs when the patches
-  are written.
-- How `topf apply --mode try` behaves end to end. The flag exists in topf. That
-  Talos reverts a try-mode patch after a timeout (one minute by default) unless
-  it is applied again is from memory of the Talos docs, not tested.
 - That a pod can reach 10.0.41.x once `bond0.41` is in Cilium's `devices`.
   The Cilium docs confirm masquerading happens only on managed devices. The
   end-to-end path was not tested, and the Rook docs do not spell out which of
