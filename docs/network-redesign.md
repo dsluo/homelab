@@ -322,7 +322,7 @@ between the UDM and the switches is tagged only.
 | Switches | Both configured, with VLAN filtering on and RouterOS 7.25.2. `sw-core` is the spanning tree root, managed at 10.0.20.2; `sw-access-poe` is managed at 10.0.20.3, with the PDUs on 10.0.20.20-22. Unused ports are disabled. In RouterOS the `sw-core` ports are named `sfp-sfpplus1` to `sfp-sfpplus24`. Both are described in OpenTofu (`infra/sw_core`, `infra/sw_access_poe`), imported from the live switches, with empty plans. |
 | NAS | `bond0` (failover, both 10G links), VLAN 40 with a bridge holding 10.0.40.40, VLAN 41 with 10.0.41.40. NFS on 10.0.41.40 only, exports allow 10.0.41.0/24 only. Admin UI on 10.0.20.40 only. |
 | Cluster | Up. Both nodes `Ready` on 10.0.42.3 and 10.0.42.4, pinned there, with storage addresses 10.0.41.3 and 10.0.41.4 on `bond0.41`. NFS is mounted from 10.0.41.40 over the storage VLAN. Flux follows the `network-redesign` branch until the pull request merges. |
-| Wi-Fi | ap-downstairs on `sw-access-poe` ether1 is the only AP until the attic has ethernet. `hello world` carries people and, through per-device overrides onto IoT, the ESPHome devices. `thingernet` (2.4 and 5 GHz, WPA2) carries the devices re-paired so far: the ecobee, the printer, the scanner, the Sony TV's Wi-Fi side and the robot vacuum. A few headless devices are still on `hello world` as Trusted clients, among them gaggimate. The U7 Pro XG is offline. |
+| Wi-Fi | ap-downstairs on `sw-access-poe` ether1 is the only wired AP. ap-upstairs (the U7 Pro XG) is upstairs on an injector, meshed to it over 5 GHz until ethernet reaches it. `hello world` carries people and, through per-device overrides onto IoT, the ESPHome devices. `thingernet` (2.4 and 5 GHz, WPA2) carries the devices re-paired so far: the ecobee, the printer, the scanner, the Sony TV's Wi-Fi side and the robot vacuum. A few headless devices are still on `hello world` as Trusted clients, among them gaggimate. |
 | Dropped | `sw-util`, unused for now and removed from UniFi. |
 
 **Deleting a network hangs ap-downstairs.** Both network deletions put the AP
@@ -483,12 +483,29 @@ switches on the same RouterOS version.
 
 Step 1 was already in place when checked on 2026-12-07: ap-downstairs (the
 U7 In-Wall, called ap-office until then) is static on 10.0.20.12 and
-ap-upstairs (the U7 Pro XG, offline, called ap-living until then) on
-10.0.20.10. The UAP-AC-Lite is no longer adopted. One thing to fix before
-ap-upstairs comes back: the controller
-still holds a management VLAN override of 20 for it, from the old network.
-Its `sw-core` port hands VLAN 20 out untagged, so with that override the AP
-would tag its management traffic and not reach the controller.
+ap-upstairs (the U7 Pro XG, offline then, called ap-living until then) on
+10.0.20.10. The UAP-AC-Lite is no longer adopted.
+
+ap-upstairs came back the same day as a mesh AP (wireless uplink to
+ap-downstairs), because there is no ethernet upstairs yet:
+
+- Wireless meshing was off for the site and is now on. ap-upstairs has
+  "allow meshing to another access point" set.
+- The controller still held a management VLAN override of 20 for it, from the
+  old network. AP ports hand VLAN 20 out untagged, so that is cleared.
+- The AP itself still reported to the old controller address and needed a
+  factory reset on a wire. It re-adopted under its existing entry, took the
+  settings and updated to the same firmware as ap-downstairs (8.8.14).
+- The wire was the spare data port of ap-downstairs, switched for the visit
+  from its Trusted client profile to untagged Default with 10, 30 and 31
+  tagged, then switched back.
+- Unplugged and powered upstairs, it meshed in about four minutes: 5 GHz,
+  -60 dBm, on the parent's channel 104. That is a DFS channel, and the link
+  formed on it.
+- Its 2.4 GHz radio is on channel 11 like ap-downstairs, and it broadcasts
+  both `hello world` and `thingernet`.
+- It runs on a 24 W injector against a 22 W maximum draw. A PoE+ injector
+  (30 W) is the safer choice if it reboots under load.
 
 ap-downstairs moved from UDM port 6 to `sw-access-poe` ether1 on 2026-12-07,
 without its injector: the switch's PoE+ runs the AP and its pass-through port,
@@ -675,7 +692,8 @@ ESPHome device on 10.0.30.x.
   after phase 6 until a policy allows 10.0.40.31 to the Gateway on TCP 443.
 - **Guest Wi-Fi.** VLAN 50 is reserved.
 - **Access points.** ap-downstairs covers the house from `sw-access-poe`
-  ether1 until the attic has ethernet. Then an AP goes up there. For new APs, both the U7 In-Wall and the U7 Pro Wall
+  ether1, with ap-upstairs meshed to it until ethernet reaches upstairs. Then
+  ap-upstairs moves to its wire and meshing can be turned off. For new APs, both the U7 In-Wall and the U7 Pro Wall
   run on the CRS328's PoE+ and link at 1G there. The In-Wall has no 6 GHz and
   adds two switch ports. The Pro Wall adds 6 GHz. Keep the U7 Pro XG, and
   replace the UAP-AC-Lite first.
