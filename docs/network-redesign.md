@@ -548,6 +548,10 @@ server. The mounts only moved once no NFS mount was left on the node: all
 seven apps scaled to zero together, then back. A node reboot does the same.
 All eight mounts now run from 10.0.41.x to 10.0.41.40.
 
+Check passed 2026-12-07. A one-off CloudNative-PG base backup to Garage
+completed in about seven minutes. NFS cannot cross the router any more:
+since phase 9 the NAS serves it on 10.0.41.40 only.
+
 Check: `kubectl get nodes -o wide` shows 10.0.42.x addresses, NFS mounts on a
 node show 10.0.41.40, CloudNative-PG backups to Garage still succeed, and the
 UDM shows no NFS traffic between VLANs.
@@ -701,8 +705,6 @@ ESPHome device on 10.0.30.x.
   supply it on an auto port.
 - Which of Rook's pods need the Ceph public network. The Rook docs do not
   spell it out. A pod does reach 10.0.41.x through the node.
-- A CloudNative-PG base backup to Garage since phase 7. Continuous archiving
-  reports healthy; no scheduled backup has run yet.
 - That UniFi private pre-shared keys work on `thingernet` as planned (WPA2, a
   key per VLAN) and that the 2.4 GHz cameras join with them.
 - The ISP line speed. The handoff is a 1G link with a public IPv4
