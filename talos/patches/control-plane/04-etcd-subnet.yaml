@@ -1,0 +1,6 @@
+---
+# Same reason as the kubelet pin in all/08: keep etcd on VLAN 42.
+cluster:
+  etcd:
+    advertisedSubnets:
+      - 10.0.42.0/24
