@@ -1,6 +1,6 @@
 # Network redesign plan
 
-Status: in progress. Phases 1 to 4 and 8 were applied on 2026-12-05 and 06, apart from
+Status: in progress. Phases 1 to 4, 6 and 8 were applied on 2026-12-05 and 06, apart from
 the items section 9 lists as open. The plan page renders this file with
 tickable steps.
 
@@ -185,8 +185,9 @@ About 19 headless devices sit on `hello world` today and have to move to
 ## 6. Firewall
 
 UniFi zones: Trusted (10), Management (20), IoT (30), Cameras (31), Servers
-(40, 42), VPN (WireGuard), plus the built-in External and Gateway. The default
-between zones is block, and replies to an allowed connection always pass.
+(40, 42), plus the built-in Vpn (WireGuard), External and Gateway. The default
+between zones is block. Replies pass because every allow policy carries its
+paired return rule: UniFi does not add one for custom zones by itself.
 
 | From | Internet | Trusted | Management | IoT | Cameras | NAS, HA, VIPs | Node addresses |
 |---|---|---|---|---|---|---|---|
@@ -201,8 +202,16 @@ A dash means blocked. "NAS, HA, VIPs" is `10.0.40.0/24` and `10.0.42.128/25`.
 "Node addresses" is `10.0.42.0/25`: kube API on 6443, Talos API on 50000.
 Storage (41) is not in this table because the router has no interface in it.
 
-- Every zone reaches the Gateway for DHCP and DNS. Management and admin devices
-  reach all of it (controller, UI).
+- Every zone reaches the Gateway for DNS, DHCP, NTP, mDNS and ping (Trusted
+  also for ICMPv6 and DHCPv6). Everything else on the Gateway, which is the
+  controller, the UI and SSH, is blocked for Trusted, IoT, Cameras and Servers.
+  Management and admin devices reach all of it.
+- A custom zone's built-in defaults: the Gateway and the internet are allowed,
+  every other zone is blocked, and so is traffic between two networks of the
+  same zone. That last one is why Servers has a "Servers to Servers" policy:
+  NFS and the Garage traffic cross from VLAN 42 to VLAN 40 through the router.
+- The Default network (VLAN 1) stays in the old Untrusted zone with internet
+  access off. Nothing is attached to it. The built-in Internal zone is empty.
 - Servers reach IoT and Cameras because Home Assistant and Frigate open the
   connections.
 - Today Trusted, Management, Services, Kubernetes and Internode share one zone,
@@ -212,17 +221,22 @@ Storage (41) is not in this table because the router has no interface in it.
   reach Home Assistant, because 40 and 42 share the Servers zone.
 - "Admin devices" are matched by the device itself (its MAC address), not by
   IP, so they need no reservation. Today that is one laptop, david-macbook,
-  and the policy lists every network adapter it uses. A new adapter is added
-  once before it gets admin access.
+  and three policies list its adapters (Wi-Fi and two USB ethernet adapters):
+  to the Gateway, to Management, and to the node APIs. A new adapter is added
+  to all three before it gets admin access. The match only applies to a device
+  on Trusted. Plugged into UDM port 4 the laptop is in the Management zone,
+  which reaches the Gateway and the internet but not Servers.
   OpenTofu runs from one of them: it needs the switches and the TrueNAS API
   (Management), and the state bucket on 10.0.40.40 (Servers).
 - The NAS admin UI listens on 10.0.20.40 only, so it sits in the Management
   zone and only admin devices and Management reach it. Its replies to a
   device on Trusted leave through the NAS default route on VLAN 40, not the
-  way the request came in. That works under the old zones and has to be
-  checked in phase 6.
-- IoT internet allowlist to start with: Litter-Robot, the TV, the two Hunter
-  fans. Add by device as needed. Likely additions, from Home Assistant's
+  way the request came in, so the router sees them come from the Servers
+  zone. Under the new zones that broke the UI until a reply-only policy was
+  added: Servers to Trusted, source 10.0.20.40, established connections only.
+- IoT internet allowlist to start with: Litter-Robot 4, the Sony TV, the two
+  Hunter fans, matched by MAC address in one policy. NTP is open to all of
+  IoT and Cameras. Add by device as needed. Likely additions, from Home Assistant's
   device list: the Cast devices, the Android TV and webOS TVs, HEOS and the
   Bambu printer.
 - Temporary: Home Assistant (10.0.40.31) to Trusted, for the non-ESPHome
@@ -290,14 +304,14 @@ Garage stays where it is: CloudNative-PG backups and the OpenTofu state go to
   masqueraded on either. Restrict the `CiliumL2AnnouncementPolicy` to
   `bond0.42`, so VIPs are announced there only.
 
-## 9. Where things stand (2026-12-05, end of day)
+## 9. Where things stand (2026-12-06, end of day)
 
-Phases 1 to 4 and 8 are applied. Both switches filter VLANs, and every link
+Phases 1 to 4, 6 and 8 are applied. Both switches filter VLANs, and every link
 between the UDM and the switches is tagged only.
 
 | Part | Now |
 |---|---|
-| UDM Pro | Networks done: Online IoT and Internode deleted, Cameras on VLAN 31 and 10.0.31.0/24, Offline IoT renamed IoT, Internal Services renamed Servers, router advertisements on Trusted only. mDNS reflects Trusted, IoT and Servers. Still open: WireGuard on 192.168.3.0/24, and the old Internal and Untrusted zones (phase 6). |
+| UDM Pro | Networks done: Online IoT and Internode deleted, Cameras on VLAN 31 and 10.0.31.0/24, Offline IoT renamed IoT, Internal Services renamed Servers, router advertisements on Trusted only. mDNS reflects Trusted, IoT and Servers. Every network is in its new firewall zone with the section 6 policies. Still open: WireGuard on 192.168.3.0/24. |
 | UDM ports | 1 NAS management (10.0.20.40). 2-3 disabled, with the node onboard NICs cabled to them. 4 Management, active, not yet tested with a laptop. 5 and 9 disabled. 6 ap-office on the AP profile (untagged 20, tagged 10, 30, 31). 7 Home Assistant, which tags VLAN 40 itself. 8 JetKVM (10.0.20.180 by DHCP). 11 trunk to `sw-core` sfp23: tagged 10, 20, 30, 31, 40, 42, nothing untagged. |
 | Switches | Both configured, with VLAN filtering on and RouterOS 7.25.2. `sw-core` is the spanning tree root, managed at 10.0.20.2; `sw-access-poe` is managed at 10.0.20.3, with the PDUs on 10.0.20.20-22. Unused ports are disabled. In RouterOS the `sw-core` ports are named `sfp-sfpplus1` to `sfp-sfpplus24`. Both are described in OpenTofu (`infra/sw_core`, `infra/sw_access_poe`), imported from the live switches, with empty plans. |
 | NAS | `bond0` (failover, both 10G links), VLAN 40 with a bridge holding 10.0.40.40, VLAN 41 with 10.0.41.40. NFS on both addresses, exports allow 10.0.42.0/24 and 10.0.41.0/24. Admin UI on 10.0.20.40 only. |
@@ -474,6 +488,15 @@ policy.
    the UDM's UI still answers.
 3. Delete the old Internal and Untrusted policies.
 
+Done 2026-12-06, through the UniFi MCP. The networks moved in the order
+Cameras, IoT, Servers with Kubernetes, Management, Trusted. Temporary
+policies between the old Internal zone and each new zone kept everything
+reachable while networks sat on both sides, and were deleted at the end with
+the four old policies. The block on the Gateway for Trusted was created
+disabled and enabled only after the laptop had reached a switch through the
+admin-device policy, which proved the MAC match. Moving a network between
+zones did not disturb ap-office.
+
 Check: a phone on `hello world` cannot open the JetKVM or `sw-core`'s admin
 page, an IoT device cannot reach the internet, and the NAS admin UI answers
 only from admin devices. From an admin device, `kubectl get nodes` and
@@ -622,10 +645,19 @@ ESPHome device on 10.0.30.x.
 
 ## 13. Not verified
 
-- That the NAS admin UI on 10.0.20.40 still answers a device on Trusted once
-  the new zones are in. Its replies leave through the default route on VLAN
-  40, so the router sees them on a different interface than the request. This
-  works under the old zones.
+- That a device on Trusted that is not an admin device is kept out: a phone
+  on `hello world` opening the UDM's UI, the JetKVM or `sw-core`'s admin page
+  should time out. Every check in phase 6 ran from the admin laptop or from a
+  pod, so this was not tried.
+- That an IoT device off the allowlist has no internet. The policies are in
+  place; no such device was observed trying.
+- The WireGuard paths under the new zones. No client was connected.
+- `terragrunt plan` in `infra/truenas` after phase 6. The 1Password prompt
+  for the sops key timed out. The state bucket, the TrueNAS API host and both
+  switches answer the laptop.
+- Whether the media players Home Assistant shows as unavailable (the Denon
+  receiver, two speakers, two TVs) were already offline before phase 6. No
+  baseline was taken for them.
 - Why ap-office hangs when a network is deleted (section 9). Seen twice on
   firmware 8.8.14; the cause is not known.
 - That UDM port 4 hands a laptop a 10.0.20.x lease. The port is set and
@@ -650,8 +682,6 @@ ESPHome device on 10.0.30.x.
   its pods need the Ceph public network.
 - That UniFi private pre-shared keys work on `thingernet` as planned (WPA2, a
   key per VLAN) and that the 2.4 GHz cameras join with them.
-- UniFi's default rules from a custom zone to the Gateway zone (DHCP, DNS).
-  Check after creating the zones.
 - The ISP line speed. The handoff is a 1G link with a public IPv4
   address on the UDM, so anything above 1G needs a faster module on port 10.
   Also still open: the rack location, the number of wall drops, and where APs
