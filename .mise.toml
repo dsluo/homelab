@@ -33,7 +33,7 @@ TALOSCONFIG = "{{config_root}}/talos/talosconfig"
 "github:kguardian-dev/kguardian" = { version = "advisor/v1.12.0", rename_exe = "kubectl-kguardian" }
 "aqua:kopia/kopia" = "0.23.1"
 "go:github.com/eleboucher/memini/cmd/memini" = "0.7.42"
-"aqua:cilium/hubble" = "1.20.4"
+"aqua:cilium/hubble" = "1.20.5"
 # flux
 "aqua:FiloSottile/age" = "1.4.0"
 "aqua:fluxcd/flux2" = "2.10.1"
