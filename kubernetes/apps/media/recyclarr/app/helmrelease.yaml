@@ -33,11 +33,14 @@ spec:
             image:
               repository: ghcr.io/recyclarr/recyclarr
               tag: 9.0.0@sha256:4973d11b18b5ef09fb226f4161eecb16434ff7e6b43c56d50fceb52fb22c66c7
-            args:
-              - sync
+            # v9's entrypoint refuses bare subcommands; name the binary.
+            args: ["recyclarr", "sync"]
             env:
               TZ: "${TIMEZONE}"
               RECYCLARR_DATA_DIR: /tmp
+              # Empty: the CLI starts a one-shot server instead of the
+              # image's 127.0.0.1:7982, so no API key is needed.
+              RECYCLARR_SERVER_URL: ""
               SONARR_API_KEY:
                 valueFrom:
                   secretKeyRef:
