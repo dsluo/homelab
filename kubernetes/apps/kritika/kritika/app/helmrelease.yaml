@@ -35,6 +35,9 @@ spec:
           baseUrl: http://llm-gateway.ai.svc.cluster.local/v1
           apiKey: { env: LLM_API_KEY }
           retries: 2
+          # Default 8 lets index runs hold 7 embedder calls; the embedder has
+          # 2 slots (parallelSlots), so memini's embeds would queue behind them.
+          concurrency: 2
       embedding:
         model: llm-gateway/llmkube/Qwen/Qwen3-Embedding-0.6B
         dims: 1024
