@@ -322,7 +322,7 @@ between the UDM and the switches is tagged only.
 | Switches | Both configured, with VLAN filtering on and RouterOS 7.25.2. `sw-core` is the spanning tree root, managed at 10.0.20.2; `sw-access-poe` is managed at 10.0.20.3, with the PDUs on 10.0.20.20-22. Unused ports are disabled. In RouterOS the `sw-core` ports are named `sfp-sfpplus1` to `sfp-sfpplus24`. Both are described in OpenTofu (`infra/sw_core`, `infra/sw_access_poe`), imported from the live switches, with empty plans. |
 | NAS | `bond0` (failover, both 10G links), VLAN 40 with a bridge holding 10.0.40.40, VLAN 41 with 10.0.41.40. NFS on 10.0.41.40 only, exports allow 10.0.41.0/24 only. Admin UI on 10.0.20.40 only. |
 | Cluster | Up. Both nodes `Ready` on 10.0.42.3 and 10.0.42.4, pinned there, with storage addresses 10.0.41.3 and 10.0.41.4 on `bond0.41`. NFS is mounted from 10.0.41.40 over the storage VLAN. Flux follows the `network-redesign` branch until the pull request merges. |
-| Wi-Fi | ap-downstairs on `sw-access-poe` ether1 is the only wired AP. ap-upstairs (the U7 Pro XG) is upstairs on an injector, meshed to it over 5 GHz until ethernet reaches it. `hello world` carries people and, through per-device overrides onto IoT, the ESPHome devices. `thingernet` (2.4 and 5 GHz, WPA2) carries the devices re-paired so far: the ecobee, the printer, the scanner, the Sony TV's Wi-Fi side, the robot vacuum and gaggimate. No headless device that is online is left on `hello world` as a Trusted client; the ones still to re-pair are powered off. |
+| Wi-Fi | ap-downstairs on `sw-access-poe` ether1 is the only wired AP. ap-upstairs (the U7 Pro XG) is upstairs on an injector, meshed to it over 5 GHz until ethernet reaches it. `hello world` carries people and, through per-device overrides onto IoT, the ESPHome devices. `thingernet` (2.4 and 5 GHz, WPA2) carries the devices re-paired so far: the ecobee, the printer, the scanner, the Sony TV's Wi-Fi side, the robot vacuum, gaggimate and the BroadLink RM4 Pro. No headless device that is online is left on `hello world` as a Trusted client; the ones still to re-pair are powered off. |
 | Dropped | `sw-util`, unused for now and removed from UniFi. |
 
 **Deleting a network hangs ap-downstairs.** Both network deletions put the AP
@@ -523,6 +523,16 @@ scan. With `hello world` and `thingernet` at the same strength from one AP it
 hopped between them every half hour. Removing the old entry on the robot
 (`manager_ap.sh del_ap "hello world"` over SSH) fixed it. Expect the same from
 any device that remembers more than one network.
+
+Step 3, the BroadLink RM4 Pro: set up without the BroadLink app, which would
+also register it with BroadLink's cloud and can lock it against Home
+Assistant. Hold reset until the LED blinks fast, then again until it blinks
+slowly. It then opens an open network, `BroadLink_WiFi_Device`, on
+192.168.10.1. A laptop joined to it sends the SSID and key in the packet
+python-broadlink's `setup()` builds (UDP port 80, security mode 3 for WPA2).
+It came up on its 10.0.30.216 reservation and Home Assistant's entry loaded
+unchanged. A temporary copy of the SSID it last used did not bring it back
+first: it never tried to join.
 
 Check: cameras hold 10.0.31.x leases, and Home Assistant reaches the ESPHome
 devices and the doorbell.
