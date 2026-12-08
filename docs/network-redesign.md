@@ -173,7 +173,8 @@ About 19 headless devices sit on `hello world` today and have to move to
   they power on. All of them are in the `ESPHome` client group, which is the
   list to check overrides against. A device the controller has never seen
   lands on Trusted until it gets an override. Reflashing them onto
-  `thingernet` (phase 10) is optional.
+  `thingernet` (phase 10) is optional; the four that were online on
+  2026-12-07 have been done.
 - Home Assistant stores each ESPHome device's address and does not follow a
   move by itself. Point the device's entry at `<name>.lan` once it shows up
   on IoT.
@@ -322,7 +323,7 @@ between the UDM and the switches is tagged only.
 | Switches | Both configured, with VLAN filtering on and RouterOS 7.25.2. `sw-core` is the spanning tree root, managed at 10.0.20.2; `sw-access-poe` is managed at 10.0.20.3, with the PDUs on 10.0.20.20-22. Unused ports are disabled. In RouterOS the `sw-core` ports are named `sfp-sfpplus1` to `sfp-sfpplus24`. Both are described in OpenTofu (`infra/sw_core`, `infra/sw_access_poe`), imported from the live switches, with empty plans. |
 | NAS | `bond0` (failover, both 10G links), VLAN 40 with a bridge holding 10.0.40.40, VLAN 41 with 10.0.41.40. NFS on 10.0.41.40 only, exports allow 10.0.41.0/24 only. Admin UI on 10.0.20.40 only. |
 | Cluster | Up. Both nodes `Ready` on 10.0.42.3 and 10.0.42.4, pinned there, with storage addresses 10.0.41.3 and 10.0.41.4 on `bond0.41`. NFS is mounted from 10.0.41.40 over the storage VLAN. Flux follows the `network-redesign` branch until the pull request merges. |
-| Wi-Fi | ap-downstairs on `sw-access-poe` ether1 is the only wired AP. ap-upstairs (the U7 Pro XG) is upstairs on an injector, meshed to it over 5 GHz until ethernet reaches it. `hello world` carries people and, through per-device overrides onto IoT, the ESPHome devices. `thingernet` (2.4 and 5 GHz, WPA2) carries the devices re-paired so far: the ecobee, the printer, the scanner, the Sony TV's Wi-Fi side, the robot vacuum, gaggimate and the BroadLink RM4 Pro. No headless device that is online is left on `hello world` as a Trusted client; the ones still to re-pair are powered off. |
+| Wi-Fi | ap-downstairs on `sw-access-poe` ether1 is the only wired AP. ap-upstairs (the U7 Pro XG) is upstairs on an injector, meshed to it over 5 GHz until ethernet reaches it. `hello world` carries people. An ESPHome device that has not been re-keyed still joins it and lands on IoT through its per-device override; none of those is online. `thingernet` (2.4 and 5 GHz, WPA2) carries the devices re-paired so far: the ecobee, the printer, the scanner, the Sony TV's Wi-Fi side, the robot vacuum, gaggimate, the BroadLink RM4 Pro, and four ESPHome devices (both desk power monitors, the Winix air purifier and the Viltrox key light). No headless device that is online is left on `hello world`; the ones still to move are powered off. |
 | Dropped | `sw-util`, unused for now and removed from UniFi. |
 
 **Deleting a network hangs ap-downstairs.** Both network deletions put the AP
@@ -666,6 +667,21 @@ found and set up.
 
 Check: `hello world` has no headless clients, and Home Assistant reaches every
 ESPHome device on 10.0.30.x.
+
+Done 2026-12-07 for the four devices that were online: both desk power
+monitors, the Winix air purifier and the Viltrox key light. The ESPHome Device
+Builder's secrets gained `thingernet_ssid`, `thingernet_password` and
+`fallback_ap_password`; the last one replaces the fallback hotspot passwords
+that three of the configs had written inline. Each device was flashed twice
+over Wi-Fi: first with `thingernet` at priority 10 and `hello world` behind
+it, then, after about ten minutes without a reconnect, with `thingernet`
+alone. All four kept their 10.0.30.x addresses, so Home Assistant needed no
+change. Their UniFi overrides are still set and no longer do anything. The
+other ESPHome devices are powered off and still carry the old credentials.
+
+One snag: the remote build receiver on talos0 dropped its link to the builder
+twice in a row ("no ack", then "session ended before ack"). A third try
+worked. The cause was not looked into.
 
 ## 11. Repo changes
 
