@@ -605,6 +605,14 @@ server. The mounts only moved once no NFS mount was left on the node: all
 seven apps scaled to zero together, then back. A node reboot does the same.
 All eight mounts now run from 10.0.41.x to 10.0.41.40.
 
+A reboot on 2026-12-07 showed one side effect of the second address. Traffic
+from a node to its own pods (kubelet health probes included) has no fixed
+source address; the kernel takes the first one it finds, and after that boot
+it was 10.0.41.x instead of 10.0.42.x. sabnzbd only accepted 10.0.42.0/24 as
+local, answered its readiness probe with 403 and stayed not ready until
+10.0.41.0/24 was added to its local ranges. Any app that allowlists node
+addresses needs both ranges.
+
 Check passed 2026-12-07. A one-off CloudNative-PG base backup to Garage
 completed in about seven minutes. NFS cannot cross the router any more:
 since phase 9 the NAS serves it on 10.0.41.40 only.
