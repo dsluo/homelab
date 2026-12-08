@@ -3,7 +3,7 @@
 # gh echoes GITHUB_TOKEN back when it is set, so unset it to get the keyring login
 GITHUB_TOKEN = { value = "{{ exec(command='env -u GITHUB_TOKEN -u GH_TOKEN gh auth token 2>/dev/null || true') }}", tools = true }
 KUBECONFIG = "{{config_root}}/kubeconfig"
-SOPS_AGE_KEY_CMD = "op read 'op://homelab/kube age key/password'"
+SOPS_AGE_KEY_CMD = "op read 'op://homelab/homelab age key pq/password'"
 TALOSCONFIG = "{{config_root}}/talos/talosconfig"
 
 [tools]
