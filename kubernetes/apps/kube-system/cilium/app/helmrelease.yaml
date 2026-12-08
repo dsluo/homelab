@@ -27,6 +27,9 @@ spec:
       automount:
         enabled: false
       hostRoot: /sys/fs/cgroup
+    # bond0.41 is the unrouted storage VLAN. Pod traffic to it is only
+    # masqueraded to the node's address if Cilium manages the interface.
+    devices: bond0.42,bond0.41
     endpointRoutes:
       enabled: true
     envoy:

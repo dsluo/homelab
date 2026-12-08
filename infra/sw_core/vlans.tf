@@ -1,42 +1,22 @@
 locals {
-  bridge_vlans = {
-    "vlan10" = {
-      vlan_ids = ["10"]
-      tagged   = ["trunk-native20"]
-      untagged = ["access-vlan10"]
-    }
-    "vlan11-19" = {
-      vlan_ids = ["11-19"]
-      tagged   = ["trunk-native20"]
-    }
-    "vlan20-29" = {
-      vlan_ids = ["20-29"]
-      tagged   = ["trunk-native20"]
-    }
-    "vlan30-39" = {
-      vlan_ids = ["30-39"]
-      tagged   = ["trunk-native20"]
-    }
-    "vlan40-41,43-49" = {
-      vlan_ids = ["40-41", "43-49"]
-      tagged   = ["trunk-native20", "trunk-native40"]
-    }
-    "vlan42" = {
-      vlan_ids = ["42"]
-      tagged   = ["trunk-native20", "trunk-native40", "trunk-native42"]
-    }
-    "vlan50-59" = {
-      vlan_ids = ["50-59"]
-      tagged   = ["trunk-native20"]
-    }
+  # Storage (41) is never tagged on the uplink or towards sw-access-poe, so it is not routed.
+  vlans = {
+    "10" = { name = "trusted", tagged = [local.ap, local.uplink, local.access], untagged = [] }
+    "20" = { name = "management", tagged = ["bridge", local.uplink, local.access], untagged = [local.ap] }
+    "30" = { name = "iot", tagged = [local.ap, local.uplink, local.access], untagged = [] }
+    "31" = { name = "cameras", tagged = [local.ap, local.uplink, local.access], untagged = [] }
+    "40" = { name = "servers", tagged = concat(local.nas, [local.uplink, local.access]), untagged = [] }
+    "41" = { name = "storage", tagged = concat(local.nas, local.nodes, local.spare_nodes), untagged = [] }
+    "42" = { name = "kubernetes", tagged = concat(local.nodes, local.spare_nodes, [local.uplink]), untagged = [] }
   }
 }
 
-resource "routeros_interface_bridge_vlan" "vlans" {
-  for_each = local.bridge_vlans
+resource "routeros_interface_bridge_vlan" "vlan" {
+  for_each = local.vlans
 
   bridge   = routeros_interface_bridge.bridge.name
-  tagged   = [for t in try(each.value.tagged, []) : routeros_interface_list.lists[t].name]
-  untagged = [for u in try(each.value.untagged, []) : routeros_interface_list.lists[u].name]
-  vlan_ids = each.value.vlan_ids
+  vlan_ids = [each.key]
+  comment  = each.value.name
+  tagged   = each.value.tagged
+  untagged = each.value.untagged
 }

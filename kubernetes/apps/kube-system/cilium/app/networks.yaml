@@ -13,6 +13,9 @@ kind: CiliumL2AnnouncementPolicy
 metadata:
   name: l2-policy
 spec:
+  # VIPs live on VLAN 42 only; never answer ARP for them on the storage VLAN.
+  interfaces:
+    - bond0.42
   loadBalancerIPs: true
   nodeSelector:
     matchLabels:

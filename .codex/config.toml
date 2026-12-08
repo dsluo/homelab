@@ -15,7 +15,7 @@ env = { GRAFANA_USAGE_STATS = "disabled" }
 
 [mcp_servers.mikrotik]
 command = "mcp-server-mikrotik"
-env_vars = ["MIKROTIK_HOST", "MIKROTIK_USERNAME", "MIKROTIK_PASSWORD"]
+env_vars = ["MIKROTIK_INVENTORY"]
 
 [mcp_servers.unifi-network]
 command = "unifi-network-mcp"

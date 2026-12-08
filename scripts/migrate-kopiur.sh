@@ -22,8 +22,8 @@
 # moment its ks.yaml flips from components/volsync to components/kopiur,
 # taking the final-backup safety net with them. Both phases preflight this
 # and abort if the ReplicationSources are already gone. The restic
-# credentials for the baseline are archived in
-# docs/volsync-restic-recovery.sops.yaml.
+# credentials for the baseline were removed from the repo once the restic
+# dataset was deleted (#1264).
 set -Eeuo pipefail
 
 # shellcheck source=scripts/lib/common.sh

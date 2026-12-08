@@ -1,0 +1,7 @@
+---
+# A node also has a VLAN 41 address; without this the kubelet may register it.
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+nodeIP:
+  validSubnets:
+    - 10.0.42.0/24

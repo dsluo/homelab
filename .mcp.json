@@ -56,9 +56,7 @@
       "type": "stdio",
       "command": "mcp-server-mikrotik",
       "env": {
-        "MIKROTIK_HOST": "${MIKROTIK_HOST}",
-        "MIKROTIK_USERNAME": "${MIKROTIK_USERNAME}",
-        "MIKROTIK_PASSWORD": "${MIKROTIK_PASSWORD}"
+        "MIKROTIK_INVENTORY": "${MIKROTIK_INVENTORY}"
       }
     },
     "unifi-network": {
