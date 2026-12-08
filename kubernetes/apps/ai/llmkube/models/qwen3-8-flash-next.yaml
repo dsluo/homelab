@@ -37,55 +37,46 @@ spec:
   image: docker.io/stilldeadcode/radiance:2.6.0@sha256:faa9d6fdc7cccf7dd180270893461c48e81061db1df3e2df60a49045daaf8f6a
   priorityClassName: gpu-preemptible
 
-  command:
-    - /opt/radiance/bin/radiance
+  # Radiance 2.x takes only `--config FILE`. Kubernetes substitutes
+  # $(LLMKUBE_MODEL_PATH) before the shell runs; the quoted heredoc keeps the
+  # rest literal.
+  command: ["/bin/sh", "-c"]
   args:
-    - --model
-    - $(LLMKUBE_MODEL_PATH)
-    # Must equal the ModelRouter backend name llm-gateway forwards.
-    - --served-model-name
-    - qwen3-8-flash-next
-    - --host
-    - "::"
-    - --port
-    - "8080"
-    - --tp
-    - "2"
-    - --tp-wire
-    - exact
-    - --max-num-seqs
-    - "8"
-    - --max-model-len
-    - "262144"
-    - --placement
-    - expert_tiered
-    # Pinned per card, so 2x this is locked RAM the kernel cannot reclaim.
-    # talos1 has 62 GiB; Radiance's recipe uses 12288 on bigger hosts.
-    - --host-pool-mib
-    - "8192"
-    - --gpu-headroom-mib
-    - "160"
-    # The 47.7 GiB n-gram table is read from the container through a row
-    # cache; "ram" would pin a copy talos1 cannot spare.
-    - --ngram-placement
-    - disk
-    - --embedding-placement
-    - ram
-    - --kv-cache-dtype
-    - fp8
-    - --num-speculative-tokens
-    - "3"
-    - --draft-window
-    - fixed
-    - --max-num-batched-tokens
-    - "4096"
-    - --prefill-span
-    - "2"
-    - --prefix-cache-mib
-    - "8192"
-    # In VRAM the 857 MiB/card tower comes out of the KV cache.
-    - --vision-tower-placement
-    - ram
+    - |
+      cat > /tmp/radiance.yaml <<'EOF'
+      server:
+        host: "::"
+        port: 8080
+      memory:
+        gpu-headroom-mib: 160
+      models:
+        # Must equal the ModelRouter backend name llm-gateway forwards.
+        qwen3-8-flash-next:
+          model: $(LLMKUBE_MODEL_PATH)
+          tp: 2
+          tp-wire: exact
+          max-num-seqs: 8
+          max-model-len: 262144
+          placement: expert_tiered
+          # A total split across the ranks (8 GiB a card), locked RAM the
+          # kernel cannot reclaim. talos1 has 62 GiB; Radiance's recipe uses
+          # 12 GiB a card on bigger hosts.
+          host-pool-mib: 16384
+          # The 47.7 GiB n-gram table is read from the container through a
+          # row cache; "ram" would pin a copy talos1 cannot spare.
+          ngram-placement: disk
+          embedding-placement: ram
+          # The qwen4exp_fp8 plugin refuses an fp8 cache; i8 is also 8-bit.
+          kv-cache-dtype: i8
+          num-speculative-tokens: 3
+          draft-window: fixed
+          max-num-batched-tokens: 4096
+          prefill-span: 2
+          prefix-cache-mib: 8192
+          # In VRAM the 857 MiB/card tower comes out of the KV cache.
+          vision-tower-placement: ram
+      EOF
+      exec /opt/radiance/bin/radiance --config /tmp/radiance.yaml
 
   # RuntimeDefault refuses io_uring (the n-gram reads) and ROCm's NUMA calls.
   # The profile is a talos1 machine-config file (talos/patches/node/talos1/).
@@ -110,8 +101,8 @@ spec:
     # ~35.6 GiB is pinned at startup at fixed sizes (the vision tower is
     # 857 MiB of it) and usage sits near 37.5 GiB. Pinned memory counts against
     # the limit and is never reclaimed, so the limit is the OOM margin.
-    # --embedding-placement ram refuses to start unless it leaves 4 GiB free
-    # after those pins.
+    # Radiance refuses to start unless its pins leave 4 GiB free
+    # (memory.host-headroom-mib).
     memory: 40Gi
     memoryLimit: 48Gi
     gpu: 2
