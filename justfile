@@ -26,6 +26,6 @@ flux-branch-reset:
 newapp:
     copier copy templates . --trust
 
-# Run static migration checks and flate tests
+# Render the Flux tree offline and report what would fail to reconcile
 test:
-    flate test all --path kubernetes/flux/cluster --allow-missing-secrets
+    flate test all --path kubernetes/flux/cluster --allow-missing-kinds Secret
