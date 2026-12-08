@@ -37,7 +37,7 @@ spec:
               repository: docker.io/library/python
               # 3.11 is the newest Python with onnx-simplifier 0.4 wheels;
               # on 3.12+ pip builds it from source.
-              tag: 3.11.18-bookworm@sha256:726d304906fa5eb468e5531e366548d1903286352f5adb54ef508ac01fbd80c6
+              tag: 3.11.18-bookworm@sha256:44a0a52367a650db49c0a09d2ecf3abf3940061538a3ec6ae456ba251bd3b149
             command: ["/bin/sh", "-ec"]
             args:
               - |
