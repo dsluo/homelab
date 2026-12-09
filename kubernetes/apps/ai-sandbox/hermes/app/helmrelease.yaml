@@ -53,7 +53,7 @@ spec:
           *app :
             image:
               repository: docker.io/nousresearch/hermes-agent
-              tag: v2026.9.24@sha256:fca358f12efd65bfaaca05884166f15c0e2788375ca30d77061ac1ebc96452b7
+              tag: v1.0.0@sha256:0e964bd756f03328d591d12e5457259fdc494f014defc800dfe36798f9d392a8
             # NOT `command:` — the image ENTRYPOINT is a dispatcher
             # (docker/entrypoint-dispatch.sh) that exec's s6-overlay's /init when
             # it owns PID 1, which is what supervises the gateway and dashboard.
@@ -200,7 +200,10 @@ spec:
         type: configMap
         name: hermes-managed-config
         globalMounts:
-          - path: /etc/hermes
+          # The file, not the directory: the image bakes build-uid,
+          # chromium-executable-path and image-provenance.json into /etc/hermes.
+          - path: /etc/hermes/config.yaml
+            subPath: config.yaml
             readOnly: true
       # s6-overlay stages its supervision tree (/run/service, /run/s6) here;
       # with a read-only rootfs it has nowhere else to go. Tiny (service dirs,
