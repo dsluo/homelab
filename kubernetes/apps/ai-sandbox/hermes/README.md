@@ -34,13 +34,13 @@ for what actually changed.
   gVisor + the pod's own securityContext are the real isolation.
 - **No kube-API access**: `automountServiceAccountToken: false`, and egress
   policy denies the API server / other namespaces anyway.
-- **SSO at the app**: the dashboard authenticates against Pocket-ID directly.
+- **SSO at the app**: the Webapp authenticates against Pocket-ID directly.
   See [Authentication](#authentication).
 - **Pinned to `talos1`** (worker, has the gVisor extension); never the
   control-plane / GPU host `talos0`.
 - **Egress is default-deny** (`app/networkpolicy.yaml`): cluster DNS, three named
   in-cluster services via Cilium `toServices` (`svc/llm-gateway` and `svc/searxng`
-  in `ai`, and `svc/pocket-id` in `security` for the dashboard's own OIDC —
+  in `ai`, and `svc/pocket-id` in `security` for the Webapp's own OIDC —
   see below), and
   the *public* internet (private / link-local CIDRs excluded). kube-apiserver,
   the rest of the LAN, and every other namespace/service are unreachable — the
@@ -83,7 +83,7 @@ Three things make this work, and all three are load-bearing:
 |---|---|
 | `OIDC_CALLBACK_PATH: /auth/callback` | Hermes' callback path. The component defaults to `/oauth2/callback`, which is the *Envoy* filter's path. |
 | `OIDC_PKCE_ENABLED: "true"` | The provider sends PKCE (S256) on every exchange, in both public and confidential modes. Pocket-ID must accept it. |
-| `HERMES_DASHBOARD_PUBLIC_URL` | The redirect_uri is reconstructed from this. Without it, it's built from the pod-internal host and Pocket-ID rejects the redirect. |
+| `webapp.public_url` (`app/resources/config.yaml`) | The redirect_uri is built from this. Without it, it's built from the plain-http request Envoy forwards and Pocket-ID rejects the redirect. The Webapp does not read the old dashboard's `HERMES_DASHBOARD_PUBLIC_URL`. |
 
 The client id and secret come from the `hermes-oidc-credentials` Secret that
 the Pocket-ID operator creates (we use it as a confidential client — PKCE
@@ -92,7 +92,7 @@ the Pocket-ID operator creates (we use it as a confidential client — PKCE
 **This is a reduction in defense-in-depth, and worth being explicit about.**
 openclaw had two independent gates: the Envoy forward-auth filter rejected
 unauthenticated requests before they reached any app code, and a gateway token
-sat behind it. Hermes has one — its own middleware — so the whole dashboard
+sat behind it. Hermes has one — its own middleware — so the whole Webapp
 HTTP surface is now network-reachable by anything that can hit envoy-internal.
 That is defensible here (the gate fails closed, and the unauthenticated
 allowlist is narrow: `/auth/*`, `/login`, `/api/auth/providers`, the MCP OAuth
@@ -118,12 +118,19 @@ route behind that gateway, not just Pocket-ID. There is no way to narrow it at
 L3/L4 while the IdP shares a gateway — tightening it means giving pocket-id its
 own Gateway.
 
-**The dashboard fails closed.** Since the June 2026 upstream hardening, a
-non-loopback bind with no registered auth provider refuses to start rather than
-serving unauthenticated; `HERMES_DASHBOARD_INSECURE` is a deprecated no-op. So
-a misconfiguration here shows up as a pod that never becomes ready — not as an
-exposed dashboard. That's the intended failure mode, and it's why the probes
-target the dashboard port.
+**The Webapp fails closed.** A non-loopback bind with no registered auth
+provider refuses to listen rather than serving unauthenticated, and there is no
+insecure mode. So a misconfiguration here shows up as a pod that never becomes
+ready, not as an exposed Webapp. That's the intended failure mode, and it's
+why the probes target the Webapp port.
+
+**Webapp, not dashboard.** Until v1.0.0 this served the standalone dashboard
+(`HERMES_DASHBOARD=1`, an s6 service beside the gateway). Upstream deprecated
+it in favour of the Webapp, which the gateway itself serves; it is set in the
+managed scope (`webapp.*`) because it has no env overrides, on the dashboard's
+old port so the Service and route are unchanged. It reads the same
+`HERMES_DASHBOARD_OIDC_*` variables and the same `/auth/callback`, so the
+Pocket-ID client is unchanged too.
 
 ## Storage
 
@@ -164,7 +171,7 @@ talosctl -n 10.0.42.4 read /proc/sys/user/max_user_namespaces   # expect 11255
 
 Unlike openclaw, startup is **not** gated on an interactive setup step: the s6
 bootstrap seeds `config.yaml`, `.env`, and `SOUL.md` on first boot, and the
-dashboard comes up as soon as OIDC is satisfied. There is no `setup`
+Webapp comes up as soon as OIDC is satisfied. There is no `setup`
 initContainer.
 
 Provider API keys are therefore *not* in an ESO-managed Secret — they live in
@@ -174,15 +181,16 @@ Provider API keys are therefore *not* in an ESO-managed Secret — they live in
 kubectl -n ai-sandbox exec -it deploy/hermes -- hermes setup
 ```
 
-The dashboard is at `https://hermes.${DOMAIN}/`, behind a Pocket-ID
-login.
+The Webapp (Hermes Desktop in a browser) is at `https://hermes.${DOMAIN}/`,
+behind a Pocket-ID login.
 
 The LLM gateway is wired up declaratively: the `llm-key` component mints a
 `hermes` key (models listed in `ks.yaml`), reflector mirrors it in as
 `hermes-llm-key`, and `app/resources/config.yaml` is mounted at
 `/etc/hermes/config.yaml`, Hermes' *managed scope*. That layer is deep-merged over the
-PVC's `config.yaml` on every load and stripped on save. It pins only a named
-`providers.llm-gateway` entry, so the main model's provider stays user-selectable:
+PVC's `config.yaml` on every load and stripped on save. Besides the Webapp
+listener and search backends, it pins only a named `providers.llm-gateway`
+entry, so the main model's provider stays user-selectable:
 use `llm-gateway` for the in-cluster models and any other provider (keys via
 `hermes setup`, stored in the PVC's `.env`) for the rest.
 
@@ -214,7 +222,7 @@ is a rewrite rather than an image bump:
 | Runtime | Node.js | Python 3.13 + Node 26, s6-overlay as PID 1 |
 | Data dir | `/home/node` | `/opt/data` (also `$HOME`) |
 | uid | 1000 | 10000 (enforced by the image) |
-| Exposed port | 18789 (gateway + Control UI) | 9119 (dashboard) |
+| Exposed port | 18789 (gateway + Control UI) | 9119 (gateway Webapp) |
 | Config | `openclaw.json`, patched every boot by an initContainer | `config.yaml`, seeded by the image bootstrap |
 | Startup gate | initContainer blocking on interactive setup | none |
 | Auth | gateway token + Envoy OIDC forward-auth | native Pocket-ID OIDC |

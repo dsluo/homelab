@@ -11,9 +11,17 @@ web:
   # SearXNG is search-only; left to autodetect, it also wins web_extract and fails it.
   search_backend: searxng
   extract_backend: firecrawl
+# Served by the gateway (the standalone dashboard is deprecated). Config-only, no env
+# overrides; the port must match the probes and Service in helmrelease.yaml.
+webapp:
+  enabled: true
+  host: 0.0.0.0
+  port: 9119
+  # Envoy forwards plain http, so the OIDC callback is built from this.
+  public_url: https://hermes.${DOMAIN}
 dashboard:
-  # Pod CIDR (Envoy's IP is dynamic), so X-Forwarded-Proto is honoured. Else it sees
-  # http, sets the PKCE cookie SameSite=Lax, and the browser drops it on the
-  # OIDC redirect chain ("Missing PKCE state cookie").
+  # Also read by the Webapp. Pod CIDR (Envoy's IP is dynamic), so X-Forwarded-Proto
+  # is honoured. Else it sees http, sets the PKCE cookie SameSite=Lax, and the
+  # browser drops it on the OIDC redirect chain ("Missing PKCE state cookie").
   trusted_proxies:
     - 10.244.0.0/16

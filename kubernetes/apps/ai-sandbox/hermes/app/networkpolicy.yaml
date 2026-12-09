@@ -57,7 +57,7 @@ spec:
         - k8sService:
             serviceName: llm-gateway
             namespace: ai
-        # Pocket-ID. Hermes authenticates its own dashboard, so the POD reaches
+        # Pocket-ID. Hermes authenticates its own Webapp, so the POD reaches
         # the issuer server-side for OIDC discovery, the token exchange, and
         # the JWKS fetch. This is a direct hit on the IdP Service rather than
         # on the gateway that fronts it: CoreDNS rewrites

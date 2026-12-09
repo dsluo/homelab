@@ -13,7 +13,7 @@ spec:
   components:
     # Pocket-ID OIDC *client only* — deliberately NOT ../../../../components/oidc/envoy.
     # Unlike openclaw (which had no OIDC of its own and was fronted by an Envoy
-    # forward-auth SecurityPolicy), Hermes' dashboard authenticates against
+    # forward-auth SecurityPolicy), Hermes' Webapp authenticates against
     # Pocket-ID itself via its bundled self-hosted OIDC provider. One redirect
     # flow instead of two. See README.md "Authentication".
     - ../../../../components/oidc
@@ -34,9 +34,8 @@ spec:
     substitute:
       APP: *app
       OIDC_APP_NAME: Hermes Agent
-      # Hermes' self-hosted OIDC provider serves its callback at /auth/callback
-      # (plugins/dashboard_auth/self_hosted), not the /oauth2/callback default
-      # that the Envoy forward-auth filter used.
+      # Hermes' self-hosted OIDC provider serves its callback at /auth/callback,
+      # not the /oauth2/callback default that the Envoy forward-auth filter used.
       OIDC_CALLBACK_PATH: /auth/callback
       # The provider sends PKCE (S256) on every exchange — in both public and
       # confidential modes — so the Pocket-ID client has to accept it. We still
