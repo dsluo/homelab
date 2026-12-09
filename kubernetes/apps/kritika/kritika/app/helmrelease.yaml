@@ -52,7 +52,7 @@ spec:
         allow: ["*"]
         deny: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, "*.internal"]
       review:
-        model: llm-gateway/chatgpt/gpt-6.1-sol
+        model: llm-gateway/chatgpt/gpt-6.2-sol
       trigger:
         # Public repo: kritika reviews fork PRs by default since 0.0.27.
         exclude:

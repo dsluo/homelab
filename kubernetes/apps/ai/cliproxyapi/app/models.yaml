@@ -10,6 +10,34 @@
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel
 metadata:
+  name: chatgpt-gpt-6-2-sol
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: llm-gateway
+      sectionName: http
+  match:
+    model: chatgpt/gpt-6.2-sol
+  provider: Custom
+  baseURL: http://cliproxyapi.ai.svc.cluster.local:8317/v1
+  custom:
+    providerOverride: chatgpt
+    formats:
+      - type: Completions
+      - type: Responses
+      - type: Messages
+  policies:
+    auth:
+      secretRef:
+        name: cliproxyapi-key
+    transformations:
+      - field: model
+        expression: 'llmRequest.model.stripPrefix("chatgpt/")'
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
   name: chatgpt-gpt-6-1-sol
 spec:
   parentRefs:
