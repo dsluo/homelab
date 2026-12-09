@@ -55,10 +55,11 @@ number. Compare its `headSha` with the newest review's:
 - The newest completed review is for an older commit: its findings may
   already be fixed or moved. Say so, and check each against the head.
 
-If the kritika MCP server is not connected, read kritika's inline comments
-with `gh api repos/dsluo/homelab/pulls/<n>/comments --paginate` instead,
-keeping only the bot's top-level comments. The agent prompt is in each
-comment's collapsed block.
+If the kritika MCP server is not connected, stop and tell the user: it needs
+`KRITIKA_TOKEN` in `.env`, from the dashboard's **Settings → API tokens**.
+Do not fall back to kritika's comments. They keep fixed and dismissed
+findings beside open ones, and leave out findings that are only in the
+summary, so they cannot give the open set this procedure works from.
 
 ### 2. Collect the open findings
 
