@@ -8,6 +8,10 @@ url = "https://kguardian-mcp.crayon.club/mcp"
 [mcp_servers.konflate]
 url = "https://konflate.crayon.club/mcp"
 
+[mcp_servers.kritika]
+url = "https://kritika.crayon.club/mcp"
+bearer_token_env_var = "KRITIKA_TOKEN"
+
 [mcp_servers.grafana]
 command = "mcp-grafana"
 env_vars = ["GRAFANA_URL", "GRAFANA_SERVICE_ACCOUNT_TOKEN"]

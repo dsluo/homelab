@@ -42,6 +42,13 @@
       "type": "http",
       "url": "https://konflate.crayon.club/mcp"
     },
+    "kritika": {
+      "type": "http",
+      "url": "https://kritika.crayon.club/mcp",
+      "headers": {
+        "Authorization": "Bearer ${KRITIKA_TOKEN}"
+      }
+    },
     "grafana": {
       "type": "stdio",
       "command": "mcp-grafana",

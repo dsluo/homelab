@@ -123,6 +123,13 @@
       "type": "remote",
       "url": "{env:KONFLATE_URL}/mcp"
     },
+    "kritika": {
+      "type": "remote",
+      "url": "https://kritika.crayon.club/mcp",
+      "headers": {
+        "Authorization": "Bearer {env:KRITIKA_TOKEN}"
+      }
+    },
     "grafana": {
       "type": "local",
       "command": [
