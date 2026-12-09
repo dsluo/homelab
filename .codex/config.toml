@@ -21,6 +21,11 @@ env_vars = ["MIKROTIK_INVENTORY"]
 command = "unifi-network-mcp"
 env_vars = ["UNIFI_NETWORK_HOST", "UNIFI_NETWORK_USERNAME", "UNIFI_NETWORK_PASSWORD", "UNIFI_NETWORK_API_KEY"]
 
+[mcp_servers.kubesearch]
+command = "npx"
+args = ["--yes", "--package=https://github.com/perfectra1n/kubesearch-mcp/releases/download/v1.3.0/kubesearch-mcp-1.3.0.tgz", "kubesearch-mcp"]
+env_vars = ["GITHUB_TOKEN"]
+
 [mcp_servers.memini]
 url = "https://memini.crayon.club/mcp"
 env_http_headers = { "X-Memini-Namespace" = "MEMINI_NAMESPACE" }

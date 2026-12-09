@@ -57,6 +57,22 @@
       datasourceTemplate: "github-tags",
       versioningTemplate: "semver",
     },
+    {
+      description: "kubesearch-mcp, run by npx from its GitHub release tarball in each agent's MCP config",
+      customType: "regex",
+      managerFilePatterns: [
+        "/^\\.mcp\\.json$/",
+        "/^\\.codex/config\\.toml$/",
+        "/^\\.pi/mcp\\.json$/"
+      ],
+      matchStrings: [
+        "https://github\\.com/(?<depName>perfectra1n/kubesearch-mcp)/releases/download/v(?<currentValue>\\d+\\.\\d+\\.\\d+)/kubesearch-mcp-\\d+\\.\\d+\\.\\d+\\.tgz",
+      ],
+      datasourceTemplate: "github-releases",
+      extractVersionTemplate: "^v(?<version>.+)$",
+      // The version is in both the tag and the asset name; a plain replace bumps only the tag.
+      autoReplaceStringTemplate: "https://github.com/{{{depName}}}/releases/download/v{{{newValue}}}/kubesearch-mcp-{{{newValue}}}.tgz",
+    },
   ],
   packageRules: [
     {
