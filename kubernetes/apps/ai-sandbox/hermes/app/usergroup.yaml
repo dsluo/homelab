@@ -1,0 +1,16 @@
+---
+# Without a group naming this client, Pocket ID lets any user sign in, and Hermes
+# treats everyone who signs in as its one owner (same chats, memory and terminal).
+# This is the access boundary.
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: hermes-users
+spec:
+  friendlyName: Hermes Users
+  allowedOIDCClients:
+    - name: hermes
+  users:
+    userRefs:
+      - name: david
+        namespace: security

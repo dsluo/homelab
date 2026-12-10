@@ -69,9 +69,8 @@ spec:
             env:
               TZ: "${TIMEZONE}"
               # Pocket-ID sign-in for the gateway's Webapp, which reads the old
-              # dashboard's variables. A non-loopback bind fails closed: if these
-              # are wrong the Webapp refuses to listen rather than serve
-              # unauthenticated, and the probes keep the pod unready.
+              # dashboard's variables. Without an issuer and client id the Webapp
+              # refuses to listen; a wrong secret only fails at sign-in.
               HERMES_DASHBOARD_OIDC_ISSUER: "https://pocket-id.${DOMAIN}"
               HERMES_DASHBOARD_OIDC_CLIENT_ID:
                 valueFrom:
@@ -122,14 +121,14 @@ spec:
                 custom: true
                 spec:
                   tcpSocket:
-                    # webapp.port in resources/config.yaml; Hermes has no env override for it.
-                    port: &port 9119
+                    port: &port ${HERMES_WEBAPP_PORT}
                   initialDelaySeconds: 15
                   periodSeconds: 10
                   timeoutSeconds: 5
                   # ~5 minutes before the kubelet gives up.
                   failureThreshold: 30
-              liveness: &probes
+              # TCP, so a gateway that is draining for a restart isn't killed.
+              liveness:
                 enabled: true
                 custom: true
                 spec:
@@ -138,7 +137,18 @@ spec:
                   periodSeconds: 30
                   timeoutSeconds: 5
                   failureThreshold: 3
-              readiness: *probes
+              # The port opens before the gateway is ready; every request, this
+              # one included, gets 503 until then and while it drains.
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/health
+                    port: *port
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 3
             securityContext:
               readOnlyRootFilesystem: true
               # s6's preinit is setuid-root, but we never need it: the pod

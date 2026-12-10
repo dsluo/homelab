@@ -83,7 +83,7 @@ Three things make this work, and all three are load-bearing:
 |---|---|
 | `OIDC_CALLBACK_PATH: /auth/callback` | Hermes' callback path. The component defaults to `/oauth2/callback`, which is the *Envoy* filter's path. |
 | `OIDC_PKCE_ENABLED: "true"` | The provider sends PKCE (S256) on every exchange, in both public and confidential modes. Pocket-ID must accept it. |
-| `webapp.public_url` (`app/resources/config.yaml`) | The redirect_uri is built from this. Without it, it's built from the plain-http request Envoy forwards and Pocket-ID rejects the redirect. The Webapp does not read the old dashboard's `HERMES_DASHBOARD_PUBLIC_URL`. |
+| `webapp.public_url` (`app/resources/config.yaml`) | Fixes the browser-facing origin for the OIDC callback and the Webapp's origin checks. Without it, Hermes rebuilds the callback from each request, trusted-proxy headers included, so it depends on those details. The Webapp does not read the old dashboard's `HERMES_DASHBOARD_PUBLIC_URL`. |
 
 The client id and secret come from the `hermes-oidc-credentials` Secret that
 the Pocket-ID operator creates (we use it as a confidential client — PKCE
@@ -95,9 +95,15 @@ unauthenticated requests before they reached any app code, and a gateway token
 sat behind it. Hermes has one — its own middleware — so the whole Webapp
 HTTP surface is now network-reachable by anything that can hit envoy-internal.
 That is defensible here (the gate fails closed, and the unauthenticated
-allowlist is narrow: `/auth/*`, `/login`, `/api/auth/providers`, the MCP OAuth
-callback, and static assets) but it is one layer, not two, on an app whose
-whole premise is running untrusted code.
+allowlist is narrow) but it is one layer, not two, on an app whose whole
+premise is running untrusted code. The allowlist lives upstream in
+`hermes_cli/dashboard_auth/middleware.py` and `public_paths.py`; as of v1.0.0
+it is the sign-in routes (`/auth/*`, `/login`, `/api/auth/providers`), static
+assets and `/notification-worker.js`, read-only probes and metadata
+(`/api/health`, `/api/status`, config schema, model info, themes, plugin
+manifests), and three callers with their own credential: the MCP OAuth
+callback, the Webapp's saved-gateway OAuth callback (one-use state), and
+`/api/cron/fire` (a short-lived JWT).
 
 ### Reaching Pocket-ID
 
@@ -120,9 +126,10 @@ own Gateway.
 
 **The Webapp fails closed.** A non-loopback bind with no registered auth
 provider refuses to listen rather than serving unauthenticated, and there is no
-insecure mode. So a misconfiguration here shows up as a pod that never becomes
-ready, not as an exposed Webapp. That's the intended failure mode, and it's
-why the probes target the Webapp port.
+insecure mode. So a missing issuer or client id shows up as a pod that never
+becomes ready, not as an exposed Webapp. A wrong client secret does not: the
+provider registers without contacting Pocket-ID, so the pod goes ready and the
+failure only appears at sign-in, in the token exchange.
 
 **Webapp, not dashboard.** Until v1.0.0 this served the standalone dashboard
 (`HERMES_DASHBOARD=1`, an s6 service beside the gateway). Upstream deprecated
@@ -289,9 +296,14 @@ Can't be verified from manifests:
 - [ ] **`config` PVC is writable** by uid 10000 at `/opt/data` under
       `fsGroup: 10000` on OpenEBS-ZFS.
 - [ ] **OIDC works end-to-end**: `https://hermes.${DOMAIN}/` redirects to
-      Pocket-ID and back to `/auth/callback`. A failure here is a pod that never
-      goes ready (fail-closed), so check pod logs for the specific missing-env
-      error before touching Pocket-ID.
+      Pocket-ID and back to `/auth/callback`. A missing issuer or client id is a
+      pod that never goes ready (fail-closed), so check pod logs for the specific
+      missing-env error before touching Pocket-ID. A wrong client secret instead
+      fails the token exchange at sign-in, with the pod ready.
+- [ ] **A chat streams through the Webapp**: sign in at
+      `https://hermes.${DOMAIN}`, send a prompt, and watch the reply stream in.
+      A page load or a completed sign-in doesn't cover the WebSocket ticket and
+      upgrade through Envoy that chat needs.
 - [ ] **The pod can reach Pocket-ID.** The failure mode is sneaky: discovery is
       lazy, so the pod goes ready and the browser redirect looks fine, and only
       the server-side token/JWKS calls hang. Check that the egress rule's pod

@@ -41,6 +41,8 @@ spec:
       # confidential modes — so the Pocket-ID client has to accept it. We still
       # pass the client secret (confidential client) for the token endpoint.
       OIDC_PKCE_ENABLED: "true"
+      # webapp.port in the managed config, and the probes, Service and route.
+      HERMES_WEBAPP_PORT: "9119"
       # PNG, not the .svg every other app here uses: selfh.st publishes
       # hermes-agent as PNG/WebP only (no SVG variant exists). Still ~10x
       # smaller than upstream's 1.3MB logo, which the pocket-id operator would
