@@ -180,7 +180,7 @@ login.
 The LLM gateway is wired up declaratively: the `llm-key` component mints a
 `hermes` key (models listed in `ks.yaml`), reflector mirrors it in as
 `hermes-llm-key`, and `app/resources/config.yaml` is mounted at
-`/etc/hermes`, Hermes' *managed scope*. That layer is deep-merged over the
+`/etc/hermes/config.yaml`, Hermes' *managed scope*. That layer is deep-merged over the
 PVC's `config.yaml` on every load and stripped on save. It pins only a named
 `providers.llm-gateway` entry, so the main model's provider stays user-selectable:
 use `llm-gateway` for the in-cluster models and any other provider (keys via
