@@ -5,6 +5,21 @@ resources:
   - ./helmrelease.yaml
   - ./networkpolicy.yaml
   - ./ocirepository.yaml
+  - ./usergroup.yaml
+patches:
+  # Fail closed: the operator won't create or update a client whose named group
+  # isn't resolved yet. The group listing the client instead (allowedOIDCClients)
+  # is skipped until it has an ID, leaving the client unrestricted meanwhile.
+  # Keep only one direction: each side waits for the other to be Ready.
+  - target:
+      group: pocketid.internal
+      version: v1alpha1
+      kind: PocketIDOIDCClient
+    patch: |
+      - op: add
+        path: /spec/allowedUserGroups
+        value:
+          - name: hermes-users
 configMapGenerator:
   - name: hermes-managed-config
     files:

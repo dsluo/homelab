@@ -56,9 +56,9 @@ spec:
               tag: v1.0.0@sha256:0e964bd756f03328d591d12e5457259fdc494f014defc800dfe36798f9d392a8
             # NOT `command:` — the image ENTRYPOINT is a dispatcher
             # (docker/entrypoint-dispatch.sh) that exec's s6-overlay's /init when
-            # it owns PID 1, which is what supervises the gateway and dashboard.
+            # it owns PID 1, which is what supervises the gateway.
             # Overriding command would bypass /init and skip the whole bootstrap
-            # (volume seeding, profile reconcile, dashboard service).
+            # (volume seeding, profile reconcile).
             #
             # The image defines no CMD, so there is no default to inherit: the
             # dispatcher forwards these args to docker/main-wrapper.sh, which
@@ -68,20 +68,9 @@ spec:
               - run
             env:
               TZ: "${TIMEZONE}"
-              # The web dashboard is the Control-UI analogue and the only surface
-              # we expose. It runs as a supervised s6 service alongside the
-              # gateway; without this the service is registered but stays down.
-              HERMES_DASHBOARD: "1"
-              HERMES_DASHBOARD_HOST: 0.0.0.0
-              HERMES_DASHBOARD_PORT: &port 9119
-              # Public origin, used to reconstruct the OIDC redirect_uri behind
-              # the Envoy gateway. Without it the callback would be built from
-              # the pod-internal host and Pocket-ID would reject the redirect.
-              HERMES_DASHBOARD_PUBLIC_URL: "https://hermes.${DOMAIN}"
-              # Self-hosted OIDC against Pocket-ID (plugins/dashboard_auth/self_hosted).
-              # A non-loopback bind fails CLOSED unless an auth provider is
-              # registered, so these three are load-bearing: get them wrong and
-              # the dashboard refuses to start rather than serving unauthenticated.
+              # Pocket-ID sign-in for the gateway's Webapp, which reads the old
+              # dashboard's variables. Without an issuer and client id the Webapp
+              # refuses to listen; a wrong secret only fails at sign-in.
               HERMES_DASHBOARD_OIDC_ISSUER: "https://pocket-id.${DOMAIN}"
               HERMES_DASHBOARD_OIDC_CLIENT_ID:
                 valueFrom:
@@ -132,13 +121,14 @@ spec:
                 custom: true
                 spec:
                   tcpSocket:
-                    port: *port
+                    port: &port ${HERMES_WEBAPP_PORT}
                   initialDelaySeconds: 15
                   periodSeconds: 10
                   timeoutSeconds: 5
                   # ~5 minutes before the kubelet gives up.
                   failureThreshold: 30
-              liveness: &probes
+              # TCP, so a gateway that is draining for a restart isn't killed.
+              liveness:
                 enabled: true
                 custom: true
                 spec:
@@ -147,7 +137,18 @@ spec:
                   periodSeconds: 30
                   timeoutSeconds: 5
                   failureThreshold: 3
-              readiness: *probes
+              # The port opens before the gateway is ready; every request, this
+              # one included, gets 503 until then and while it drains.
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/health
+                    port: *port
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 3
             securityContext:
               readOnlyRootFilesystem: true
               # s6's preinit is setuid-root, but we never need it: the pod
