@@ -198,7 +198,7 @@ paired return rule: UniFi does not add one for custom zones by itself.
 | Trusted | all | self | - | all | all | all | - |
 | Admin devices, VPN | all | self | all | all | all | all | 6443, 50000 |
 | Servers, Kubernetes | all | - | UDP 161 to the PDUs | all | all | self | self |
-| IoT | NTP, plus allowlisted devices | - | - | self | - | Home Assistant only | - |
+| IoT | NTP, plus allowlisted devices | - | - | self | - | Home Assistant; the scanner to SMB | - |
 | Cameras | NTP only | - | - | - | self | - | - |
 | Management | all | - | self | - | - | - | - |
 
@@ -246,6 +246,8 @@ Storage (41) is not in this table because the router has no interface in it.
   Cameras. Add by device as needed. Likely additions, from Home Assistant's
   device list: the Cast devices, the Android TV and webOS TVs, HEOS and the
   Bambu printer.
+- The scanner (Brother ADS-1700W) saves scans to the NAS `scans` share, so
+  one policy lets it, matched by MAC address, reach 10.0.40.40 on TCP 445.
 - Temporary: Home Assistant (10.0.40.31) to Trusted, for the non-ESPHome
   devices it still reaches there, such as HEOS. GaggiMate has moved to
   `thingernet`. Removed once the rest are on IoT, either re-paired onto `thingernet` or given the same

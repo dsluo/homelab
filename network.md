@@ -109,10 +109,11 @@ Zone-based on the UDM. A dash means blocked.
 | Trusted | all | self | - | all | all | all | - |
 | Admin devices, VPN | all | self | all | all | all | all | 6443, 50000 |
 | Servers, Kubernetes | all | - | UDP 161 to the PDUs | all | all | self | self |
-| IoT | NTP, plus allowlisted devices | - | - | self | - | Home Assistant only | - |
+| IoT | NTP, plus allowlisted devices | - | - | self | - | Home Assistant; the scanner to SMB | - |
 | Cameras | NTP only | - | - | - | self | - | - |
 | Management | all | - | self | - | - | - | - |
 
+The scanner reaches only TCP 445 (SMB) on 10.0.40.40, matched by MAC address.
 "NAS, HA, VIPs" is `10.0.40.0/24` and `10.0.42.128/25`. "Node addresses" is
 `10.0.42.0/25`. Admin devices are matched by MAC address. Every zone reaches
 the UDM for DNS, DHCP, NTP, mDNS and ping; the rest of the UDM is for admin
