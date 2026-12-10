@@ -107,22 +107,18 @@ callback, the Webapp's saved-gateway OAuth callback (one-use state), and
 
 ### Reaching Pocket-ID
 
-Because the pod now authenticates itself, it needs to reach the issuer
-server-side — for discovery, the token exchange, and the JWKS fetch. That took
-a new egress rule, and the obvious form of it does not work:
+Because the pod authenticates itself, it needs to reach the issuer
+server-side, for discovery, the token exchange and the JWKS fetch. The obvious
+egress rule does not work: through k8s-gateway, `pocket-id.${DOMAIN}` resolves
+to the shared **envoy-cloudflare** LoadBalancer VIP, and with Cilium's
+kube-proxy replacement a service VIP is DNAT'd to its backend pod *before* the
+destination identity is resolved for policy. A `toFQDNs` or `toCIDR` rule on
+that VIP would never match.
 
-`pocket-id.${DOMAIN}` resolves (via k8s-gateway) to the
-**envoy-cloudflare** LoadBalancer VIP — not envoy-internal, which fronts hermes
-itself. With Cilium's kube-proxy replacement, a service VIP is DNAT'd to its
-backend pod *before* the destination identity is resolved for policy, so the
-policy engine only ever sees the gateway pod's identity. A `toFQDNs` or
-`toCIDR` rule on that VIP would never match.
-
-So the policy selects the envoy-cloudflare **gateway pods** directly. The
-honest cost: Envoy routes by `Host` header, so this transitively allows every
-route behind that gateway, not just Pocket-ID. There is no way to narrow it at
-L3/L4 while the IdP shares a gateway — tightening it means giving pocket-id its
-own Gateway.
+Instead a cluster-wide CoreDNS rewrite (`apps/kube-system/coredns`) points
+`pocket-id.${DOMAIN}` at `svc/pocket-id`, which terminates TLS for that name
+itself, and `app/networkpolicy.yaml` allows that one Service with
+`toServices`. Nothing else behind envoy-cloudflare is reachable this way.
 
 **The Webapp fails closed.** A non-loopback bind with no registered auth
 provider refuses to listen rather than serving unauthenticated, and there is no
@@ -137,7 +133,17 @@ it in favour of the Webapp, which the gateway itself serves; it is set in the
 managed scope (`webapp.*`) because it has no env overrides, on the dashboard's
 old port so the Service and route are unchanged. It reads the same
 `HERMES_DASHBOARD_OIDC_*` variables and the same `/auth/callback`, so the
-Pocket-ID client is unchanged too.
+client ID and callback are unchanged.
+
+**Who can sign in.** Only members of the `hermes-users` Pocket-ID group
+(`app/usergroup.yaml`; `security/david` is the member managed in Git). The
+operator keeps members added to that group in Pocket-ID's UI, and they get the
+same owner access, so audit the group in Pocket-ID too, not just in Git.
+
+**No standalone profiles.** Don't mark a profile `gateway.standalone: true`.
+The managed `webapp.*` block applies to every profile, so its gateway would
+also try to bind 9119. Profiles multiplexed on the default gateway (the
+default) share its Webapp and are fine.
 
 ## Storage
 
@@ -260,10 +266,6 @@ hermes pod, and run `hermes claw migrate --source <path>`.
   learning the mappings and hubble is recording them. What remains is reading
   the domain set off `hubble_dns_queries_total` once it has run long enough to
   be representative, then narrowing the `0.0.0.0/0` rule to it.
-- **Dedicated Gateway for pocket-id**, which would let the egress rule above
-  name only the IdP's own Envoy pods instead of every route behind
-  envoy-cloudflare. Out of scope here because it touches `security/pocket-id`
-  and `network/envoy-gateway`.
 - **OpenAI-compatible API server.** Off (upstream default). Enabling it means
   `API_SERVER_ENABLED=true`, `API_SERVER_HOST=0.0.0.0`, an ESO-managed
   `API_SERVER_KEY` (8+ chars), and exposing port 8642 — worth doing only if
@@ -300,16 +302,20 @@ Can't be verified from manifests:
       pod that never goes ready (fail-closed), so check pod logs for the specific
       missing-env error before touching Pocket-ID. A wrong client secret instead
       fails the token exchange at sign-in, with the pod ready.
+- [ ] **Pocket-ID rejects non-members**: in a separate browser session, try an
+      account outside `hermes-users` and confirm it cannot sign in to Hermes.
 - [ ] **A chat streams through the Webapp**: sign in at
       `https://hermes.${DOMAIN}`, send a prompt, and watch the reply stream in.
       A page load or a completed sign-in doesn't cover the WebSocket ticket and
       upgrade through Envoy that chat needs.
 - [ ] **The pod can reach Pocket-ID.** The failure mode is sneaky: discovery is
       lazy, so the pod goes ready and the browser redirect looks fine, and only
-      the server-side token/JWKS calls hang. Check that the egress rule's pod
-      selector actually matches the running envoy-cloudflare pods —
-      `kubectl -n network get pods -l gateway.envoyproxy.io/owning-gateway-name=envoy-cloudflare`
-      should be non-empty.
+      the server-side token/JWKS calls hang. From the pod, the issuer hostname
+      must resolve to `svc/pocket-id`'s ClusterIP (the CoreDNS rewrite), and
+      discovery must return the issuer:
+      `kubectl -n ai-sandbox exec deploy/hermes -- getent hosts pocket-id.${DOMAIN}`
+      (compare with `kubectl -n security get svc pocket-id`), then
+      `kubectl -n ai-sandbox exec deploy/hermes -- curl -s https://pocket-id.${DOMAIN}/.well-known/openid-configuration`.
 - [ ] **NetworkPolicy selects the pod** (`app.kubernetes.io/name: hermes`).
 - [ ] Agent can reach the LLM gateway (`ai` :80) with the minted key, and the public internet.
 - [ ] Negative check: from inside the pod, kube-apiserver and a LAN host
