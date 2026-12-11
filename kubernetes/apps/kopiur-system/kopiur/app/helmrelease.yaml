@@ -60,3 +60,33 @@ spec:
       # controller's by chart design — root-level keys never reach it).
       podSecurityContext: *podSecurityContext
       securityContext: *securityContext
+    # Served at kopiur.${DOMAIN} through ../ui, which logs users in and sets
+    # the identity headers below.
+    ui:
+      enabled: true
+      auth:
+        userHeader: x-kopiur-user
+        groupsHeader: x-kopiur-groups
+        # Envoy's claimToHeaders base64-encodes list claims.
+        groupsFormat: base64Json
+        # Pocket ID sends every group the user is in; forward only the one
+        # bound below.
+        allowedGroups:
+          - kopiur-users
+        proxySecret:
+          existingSecret: kopiur-ui-proxy-token
+          key: credential
+      rbac:
+        bindings:
+          - role: user
+            groups:
+              - kopiur-users
+      # Same pin; the console's chart default uid is 65532, not 65534.
+      podSecurityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      securityContext: *securityContext
