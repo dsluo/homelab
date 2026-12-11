@@ -1,0 +1,16 @@
+---
+# Both the login gate (Pocket ID admits no one without a group naming this
+# client) and the RBAC subject: ui.rbac.bindings in ../app binds kopiur-ui-user
+# to this group's name.
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: kopiur-users
+spec:
+  friendlyName: Kopiur Users
+  allowedOIDCClients:
+    - name: kopiur
+  users:
+    userRefs:
+      - name: david
+        namespace: security

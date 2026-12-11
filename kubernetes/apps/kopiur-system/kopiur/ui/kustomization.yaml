@@ -1,0 +1,51 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./httproute.yaml
+  - ./httproutefilter.yaml
+  - ./usergroup.yaml
+patches:
+  # The console reads who is calling from headers. The OIDC filter forwards the
+  # ID token (its cookie is encrypted, so a JWT provider can't read that), and
+  # the JWT filter, which Envoy Gateway runs after it, verifies the token and
+  # copies claims into headers. Envoy replaces a browser-sent header only when
+  # the claim is present, so both claims must always be in the token.
+  - target:
+      kind: SecurityPolicy
+    patch: |
+      - op: add
+        path: /spec/oidc/scopes
+        value: [openid, profile, groups]
+      - op: add
+        path: /spec/oidc/forwardIDToken
+        value:
+          header: x-kopiur-id-token
+      - op: add
+        path: /spec/jwt
+        value:
+          providers:
+            - name: pocket-id
+              issuer: https://pocket-id.${DOMAIN}
+              audiences:
+                - kopiur
+              remoteJWKS:
+                uri: https://pocket-id.${DOMAIN}/.well-known/jwks.json
+              extractFrom:
+                headers:
+                  - name: x-kopiur-id-token
+              claimToHeaders:
+                - claim: preferred_username
+                  header: x-kopiur-user
+                - claim: groups
+                  header: x-kopiur-groups
+  # The controller and webhook pods share the console's name label, so without
+  # this the component's default-deny would also cut off their metrics scrape.
+  # This policy, not the chart's ui.networkPolicy, is the console's gate: allow
+  # rules add up, and the chart's would admit the whole network namespace.
+  - target:
+      kind: CiliumNetworkPolicy
+    patch: |
+      - op: add
+        path: /spec/endpointSelector/matchLabels/app.kubernetes.io~1component
+        value: ui

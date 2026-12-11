@@ -1,0 +1,24 @@
+---
+# The SecurityPolicy from components/oidc/envoy attaches to this route by name
+# and is the only login; ./kustomization.yaml extends it to set the identity
+# headers the console trusts.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: kopiur
+spec:
+  hostnames:
+    - "kopiur.${DOMAIN}"
+  parentRefs:
+    - name: envoy-internal
+      namespace: network
+  rules:
+    - backendRefs:
+        - name: kopiur-ui
+          port: 8090
+      filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: gateway.envoyproxy.io
+            kind: HTTPRouteFilter
+            name: kopiur-ui-proxy-token
