@@ -36,7 +36,7 @@ TALOSCONFIG = "{{config_root}}/talos/talosconfig"
 "aqua:cilium/hubble" = "1.20.5"
 # flux
 "aqua:FiloSottile/age" = "1.4.0"
-"aqua:fluxcd/flux2" = "2.10.1"
+"aqua:fluxcd/flux2" = "2.10.2"
 "aqua:getsops/sops" = "3.13.3"
 "github:home-operations/flate" = "0.8.2"
 # authoring tools
