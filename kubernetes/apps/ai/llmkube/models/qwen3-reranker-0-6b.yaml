@@ -23,7 +23,7 @@ metadata:
 spec:
   modelRef: qwen3-reranker-0-6b
   runtime: llamacpp
-  image: ghcr.io/ggml-org/llama.cpp:server-b13186@sha256:9abaead7ab047ce5b15d20277e42436f0b6298323c2cd1bedf8732c7dda8226c
+  image: ghcr.io/ggml-org/llama.cpp:server-b13209@sha256:1eef6a3a759a0c400eb31cd67ce1a2b881be9fb5f0e1d35368909d2f14fd3316
   replicas: 1
   # CPU-only; kept off talos1 so its RAM goes to flash-next's CPU-side experts.
   nodeSelector:
