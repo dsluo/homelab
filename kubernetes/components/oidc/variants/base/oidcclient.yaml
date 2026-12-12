@@ -11,7 +11,8 @@ spec:
   callbackUrls:
     - https://${SUBDOMAIN:=${OIDC_APP:=${APP}}}.${DOMAIN}${OIDC_CALLBACK_PATH:=/oauth2/callback}
   pkceEnabled: ${OIDC_PKCE_ENABLED:=false}
-  logoUrl: ${APP_ICON_URL}
+  logo:
+    logoUrl: ${APP_ICON_URL}
   secret:
     keys:
       clientID: OIDC_CLIENT_ID
