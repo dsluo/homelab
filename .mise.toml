@@ -10,7 +10,7 @@ TALOSCONFIG = "{{config_root}}/talos/talosconfig"
 # utilities
 "aqua:casey/just" = "1.59.0"
 "aqua:jqlang/jq" = "1.8.1"
-"aqua:mikefarah/yq" = "4.54.3"
+"aqua:mikefarah/yq" = "4.55.1"
 "aqua:google/go-containerregistry" = "0.22.1"
 # talos
 "aqua:postfinance/topf" = "0.6.2"
