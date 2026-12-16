@@ -7,7 +7,5 @@ spec:
   friendlyName: Immich Users
   allowedOIDCClients:
     - name: immich
-  users:
-    userRefs:
-      - name: david
-        namespace: security
+  # Members are added in the pocket-id UI. Setting spec.users would make the
+  # operator own the member list and remove them.
