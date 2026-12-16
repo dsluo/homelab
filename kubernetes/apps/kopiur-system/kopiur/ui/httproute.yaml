@@ -22,3 +22,10 @@ spec:
             group: gateway.envoyproxy.io
             kind: HTTPRouteFilter
             name: kopiur-ui-proxy-token
+        # The console needs only the identity headers; keep the ID token and
+        # the session cookies at the gateway.
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            remove:
+              - cookie
+              - x-kopiur-id-token

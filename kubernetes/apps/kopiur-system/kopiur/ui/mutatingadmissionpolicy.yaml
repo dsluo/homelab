@@ -1,0 +1,38 @@
+---
+# The console creates Restores without spec.mover, so the mover runs as its
+# image's uid (65532) and the restored files get the wrong owner. Default those
+# to the uid/gid the backup recorded. Git-defined Restores set spec.mover.
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicy
+metadata:
+  name: kopiur-restore-snapshot-identity
+spec:
+  # Fail would also block the Git-defined Restores a rebuild depends on if this
+  # policy ever broke.
+  failurePolicy: Ignore
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["kopiur.home-operations.com"]
+        apiVersions: ["*"]
+        operations: ["CREATE"]
+        resources: ["restores"]
+  matchConditions:
+    - name: no-mover
+      expression: "!has(object.spec.mover)"
+  reinvocationPolicy: Never
+  mutations:
+    - patchType: JSONPatch
+      jsonPatch:
+        expression: >-
+          [JSONPatch{
+            op: "add",
+            path: "/spec/mover",
+            value: {"inheritSecurityContextFrom": {"snapshot": {}}}
+          }]
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicyBinding
+metadata:
+  name: kopiur-restore-snapshot-identity
+spec:
+  policyName: kopiur-restore-snapshot-identity

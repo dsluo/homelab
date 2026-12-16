@@ -4,13 +4,14 @@ kind: Kustomization
 resources:
   - ./httproute.yaml
   - ./httproutefilter.yaml
+  - ./mutatingadmissionpolicy.yaml
   - ./usergroup.yaml
 patches:
   # The console reads who is calling from headers. The OIDC filter forwards the
   # ID token (its cookie is encrypted, so a JWT provider can't read that), and
   # the JWT filter, which Envoy Gateway runs after it, verifies the token and
-  # copies claims into headers. Envoy replaces a browser-sent header only when
-  # the claim is present, so both claims must always be in the token.
+  # copies claims into headers. It strips caller-supplied values for both
+  # headers before verifying.
   - target:
       kind: SecurityPolicy
     patch: |

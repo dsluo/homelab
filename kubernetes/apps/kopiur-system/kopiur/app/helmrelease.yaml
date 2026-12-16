@@ -90,3 +90,6 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       securityContext: *securityContext
+      # The console reads the proxy token only at startup.
+      podAnnotations:
+        reloader.stakater.com/auto: "true"
