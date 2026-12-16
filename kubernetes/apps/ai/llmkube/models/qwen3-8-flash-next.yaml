@@ -34,7 +34,7 @@ spec:
   modelRef: qwen3-8-flash-next
   runtime: generic
   stageModel: true
-  image: docker.io/stilldeadcode/radiance:2.9.0@sha256:e89e74c1905f7ec25c75a37af7921d4cc0859ee003ac391edb5cb974c5e6df13
+  image: docker.io/stilldeadcode/radiance:2.10.1@sha256:50b818f14d8e54b01948386863575f2a17ca12cd9d0cc19d6ed13c1cdc3f5a85
   priorityClassName: gpu-preemptible
 
   # Radiance 2.x takes only `--config FILE`. Kubernetes substitutes
