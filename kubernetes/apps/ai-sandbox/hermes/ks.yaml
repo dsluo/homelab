@@ -47,7 +47,8 @@ spec:
       # hermes-agent as PNG/WebP only (no SVG variant exists). Still ~10x
       # smaller than upstream's 1.3MB logo, which the pocket-id operator would
       # have to fetch and re-upload on every reconcile.
-      APP_ICON_URL: "https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/hermes-agent.png"
+      APP_ICON_URL: "https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/hermes-agent.svg"
+      APP_DARK_ICON_URL: "https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/hermes-agent-light.svg"
       KOPIUR_CAPACITY: 10Gi
       # Match the uid baked into the image (Dockerfile: `useradd -u 10000 -m -d
       # /opt/data hermes`). The restore mover writes files owned by its own uid

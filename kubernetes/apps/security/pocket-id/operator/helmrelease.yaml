@@ -14,6 +14,10 @@ spec:
     # so keep it until helm-controller can no longer see the old chart.
     instance:
       enabled: false
+    operator:
+      # The template's <name>-light.webp 404s for most apps, and pocket-id v3
+      # rejects each one on every sync. Apps set APP_DARK_ICON_URL instead.
+      defaultDarkLogoUrl: ""
     metrics:
       enabled: true
       serviceMonitor:
