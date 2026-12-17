@@ -34,7 +34,9 @@ spec:
               MEMINI_LOG_FORMAT: json
               # Through the gateway rather than the llmkube Services, so this
               # traffic carries a key and is attributed per user_id in its metrics.
-              MEMINI_EMBED_BASE_URL: &llmGateway http://llm-gateway.ai.svc.cluster.local/v1
+              # The HTTPS route, not the gateway Service: memini's openai-go v4
+              # refuses to send a key over plain http to anything but loopback.
+              MEMINI_EMBED_BASE_URL: &llmGateway https://llm.${DOMAIN}/v1
               MEMINI_EMBED_MODEL: llmkube/Qwen/Qwen3-Embedding-0.6B
               MEMINI_EMBED_DIMS: "1024"
               MEMINI_EMBED_MAX_CONCURRENCY: "2"
