@@ -31,12 +31,11 @@ spec:
               TZ: "${TIMEZONE}"
               SABNZBD__PORT: &port 8080
               # 5.2 refuses any request carrying X-Forwarded-For (Envoy adds it) unless
-              # this is on; the client it names must then be in the ranges below.
+              # this is on; the client it names must then be in the range below.
               SABNZBD__VERIFY_XFF_HEADER: "1"
-              # Replaces sabnzbd's built-in private ranges. Kubelet probes come from
-              # whichever node VLAN address the kernel picks first; browsers and
-              # integrations reach envoy-internal from the trusted and servers VLANs.
-              SABNZBD__LOCAL_RANGES_ENTRIES: "10.244.0.0/16,10.96.0.0/12,10.0.42.0/24,10.0.41.0/24,10.0.10.0/24,10.0.40.0/24"
+              # All of 10/8 (pods, Services, every home VLAN): pocket-id on the UI route
+              # and the API key on /api are the real gates for proxied traffic.
+              SABNZBD__LOCAL_RANGES_ENTRIES: "10.0.0.0/8"
               SABNZBD__HOST_WHITELIST_ENTRIES: >-
                 sabnzbd,
                 sabnzbd.media,
