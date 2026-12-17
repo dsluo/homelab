@@ -6,11 +6,20 @@ metadata:
 spec:
   annotations:
     reloader.stakater.com/auto: "true"
-  image: ghcr.io/pocket-id/pocket-id:v2.19.3-distroless@sha256:6a0045a89b80fa6624c091786e7be132a4dde880ca64727a6b019c056b091982
+  # v3 publishes no -distroless tags; the plain tag is distroless.
+  image: ghcr.io/pocket-id/pocket-id:v3.1.0@sha256:89d9e93bd17d938421e803efa8b36053586718e261dcb4417be010abb823d958
   versionCheckDisabled: true
+  # Operator 1.0 no longer sets this itself: settings come only from this spec.
+  uiConfigDisabled: true
   env:
     - name: TZ
       value: "${TIMEZONE}"
+    # Read once by the v2->v3 upgrade to seed per-user email preferences,
+    # which replaced these settings in v3. Remove after the upgrade.
+    - name: EMAIL_LOGIN_NOTIFICATION_ENABLED
+      value: "true"
+    - name: EMAIL_API_KEY_EXPIRATION_ENABLED
+      value: "true"
 
   # Client ID Metadata Documents, which pocket-id implements instead of Dynamic
   # Client Registration (deprecated in the MCP spec as of 2026-07-28, declined
@@ -33,7 +42,6 @@ spec:
       secretKeyRef:
         name: pocketid-postgres-secret
         key: uri
-  hostUsers: true
   fileBackend: database
 
   persistence:
@@ -54,8 +62,8 @@ spec:
   # in-cluster clients reach the issuer directly: CoreDNS rewrites
   # `pocket-id.${DOMAIN}` to this Service, and the OIDC issuer is an
   # https:// URL, so the Service itself has to answer TLS under that name.
-  # Consequences elsewhere: the gateway's backend hop needs the
-  # BackendTLSPolicy, and the probes below need scheme HTTPS.
+  # The gateway's backend hop needs the BackendTLSPolicy as a result; the
+  # operator switches its probes to HTTPS on its own.
   tls:
     secretRef:
       name: pocket-id-tls
@@ -68,31 +76,6 @@ spec:
         port: 443
         targetPort: 1411
         protocol: TCP
-
-  # Restated only to flip scheme to HTTPS — the pod no longer serves cleartext
-  # on 1411, and an HTTP probe against it fails, so the pod would never go
-  # ready. Thresholds match the operator's defaults; kubelet does not verify
-  # the cert on an HTTPS probe, so the pod-IP/hostname mismatch is fine.
-  readinessProbe:
-    httpGet:
-      path: /readyz
-      port: 1411
-      scheme: HTTPS
-    initialDelaySeconds: 10
-    periodSeconds: 10
-    timeoutSeconds: 5
-    successThreshold: 1
-    failureThreshold: 3
-  livenessProbe:
-    httpGet:
-      path: /readyz
-      port: 1411
-      scheme: HTTPS
-    initialDelaySeconds: 30
-    periodSeconds: 30
-    timeoutSeconds: 10
-    successThreshold: 1
-    failureThreshold: 5
 
   route:
     enabled: true
@@ -115,8 +98,5 @@ spec:
           key: mailboxPassword
 
   emailNotifications:
-    apiKeyExpiration: true
-    loginNotification: true
-    oneTimeAccessAsAdmin: true
-    oneTimeAccessAsUnauthenticated: false
-    verification: true
+    loginCodes: disabled
+    verificationMode: optional
