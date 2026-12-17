@@ -8,7 +8,7 @@ policies in full and the bring-up history are in
 
 ```
 Internet -- UDM Pro port 10 (SFP+ WAN)
-UDM Pro   router, firewall, DHCP, DNS, WireGuard
+UDM Pro   router, firewall, DHCP, DNS, WireGuard, Teleport
   port 1     NAS onboard NIC        untagged 20               NAS management, 10.0.20.40
   port 2-3   disabled               reserved for the node onboard NICs, kept for a later bond fallback
   port 4     laptop port            untagged 20               wired access to Management
@@ -50,11 +50,13 @@ sw-access-poe   CRS328-24P-4S+, management 10.0.20.3 in band
 | 41 | Storage | 10.0.41.0/24 | not routed | NAS, Talos nodes: NFS now, Ceph later | none | none |
 | 42 | Kubernetes | 10.0.42.0/24 | Servers | nodes in `.0/25`, load balancer VIPs in `.128/25` | yes | off |
 | - | VPN | 10.0.60.0/24 | VPN | WireGuard clients | yes | n/a |
+| - | Teleport | 10.0.61.0/24 | VPN | Teleport clients | yes | n/a |
 
 Reserved, not created: 50 (guest), 11-19, 21-29, 32-39, 43-49.
 
-WireGuard still hands out 192.168.3.0/24 today; the move to 10.0.60.0/24 is
-open.
+The UniFi UI does not show Teleport's range; the unifi MCP reads and sets it.
+That Teleport clients land in the Vpn zone is assumed, not yet seen with a
+connected client.
 
 ## Fixed addresses
 
@@ -106,8 +108,8 @@ Zone-based on the UDM. A dash means blocked.
 
 | From | Internet | Trusted | Management | IoT | Cameras | NAS, HA, VIPs | Node addresses |
 |---|---|---|---|---|---|---|---|
-| Trusted | all | self | - | all | all | all | - |
-| Admin devices, VPN | all | self | all | all | all | all | 6443, 50000 |
+| Trusted, VPN | all | self | - | all | all | all | - |
+| Admin devices | all | self | all | all | all | all | 6443, 50000 |
 | Servers, Kubernetes | all | - | UDP 161 to the PDUs | all | all | self | self |
 | IoT | NTP, plus allowlisted devices | - | - | self | - | Home Assistant; the scanner to SMB | - |
 | Cameras | NTP only | - | - | - | self | - | - |
@@ -115,6 +117,7 @@ Zone-based on the UDM. A dash means blocked.
 
 The scanner reaches only TCP 445 (SMB) on 10.0.40.40, matched by MAC address.
 "NAS, HA, VIPs" is `10.0.40.0/24` and `10.0.42.128/25`. "Node addresses" is
-`10.0.42.0/25`. Admin devices are matched by MAC address. Every zone reaches
-the UDM for DNS, DHCP, NTP, mDNS and ping; the rest of the UDM is for admin
+`10.0.42.0/25`. Admin devices are matched by MAC address, so an admin device
+on the VPN gets only VPN access. Every zone reaches the UDM for DNS, DHCP, NTP,
+mDNS and ping (VPN: DNS, NTP and ping); the rest of the UDM is for admin
 devices and Management.
