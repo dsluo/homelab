@@ -13,7 +13,6 @@ spec:
       namespace: kube-system
   components:
     - ../../../../components/oidc/envoy
-    - ../../../../components/oidc/dark-logo
     - ../../../../components/kopiur
   interval: 1h
   path: ./kubernetes/apps/maker/orcaslicer/app
@@ -21,7 +20,6 @@ spec:
     substitute:
       APP: *app
       APP_ICON_URL: "https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/orca-slicer.svg"
-      APP_DARK_ICON_URL: "https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/orca-slicer-light.svg"
       OIDC_APP_NAME: OrcaSlicer
       KOPIUR_CAPACITY: 5Gi
       KOPIUR_UID: "911"

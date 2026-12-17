@@ -16,8 +16,8 @@ spec:
       enabled: false
     operator:
       # The template's <name>-light.webp 404s for most apps, and pocket-id v3
-      # rejects each one on every sync. Apps opt in with components/oidc/dark-logo
-      # plus APP_DARK_ICON_URL instead.
+      # rejects each one on every sync. Clients get no dark logo, so pocket-id
+      # shows the color icon in both modes.
       defaultDarkLogoUrl: ""
     metrics:
       enabled: true

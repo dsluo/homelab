@@ -15,7 +15,6 @@ spec:
       namespace: kube-system
   components:
     - ../../../../components/oidc/envoy
-    - ../../../../components/oidc/dark-logo
     - ../../../../components/kopiur
     - ../../../../components/llm-key
   interval: 1h
@@ -24,7 +23,6 @@ spec:
     substitute:
       APP: *app
       APP_ICON_URL: "https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/frigate.svg"
-      APP_DARK_ICON_URL: "https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/frigate-light.svg"
       OIDC_APP_NAME: Frigate
       OIDC_PKCE_ENABLED: "true"
       # config.yml is a read-only mount, but frigate.db and model_cache/ share

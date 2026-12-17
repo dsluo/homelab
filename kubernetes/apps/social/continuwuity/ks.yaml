@@ -14,14 +14,12 @@ spec:
   components:
     - ../../../../components/kopiur
     - ../../../../components/oidc
-    - ../../../../components/oidc/dark-logo
   interval: 1h
   path: ./kubernetes/apps/social/continuwuity/app
   postBuild:
     substitute:
       APP: *app
       APP_ICON_URL: "https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/matrix.svg"
-      APP_DARK_ICON_URL: "https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/matrix-light.svg"
       OIDC_APP_NAME: Matrix
       SUBDOMAIN: matrix
       # Continuwuity's own delegated-auth callback, not the component's default.
