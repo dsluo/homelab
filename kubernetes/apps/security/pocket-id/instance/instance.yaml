@@ -11,6 +11,26 @@ spec:
   versionCheckDisabled: true
   # Operator 1.0 no longer sets this itself: settings come only from this spec.
   uiConfigDisabled: true
+
+  # Above 1 the operator sets HA_ENABLED and rolls pods one at a time.
+  # Turning HA on or off stops every pod first.
+  replicas: 2
+  podDisruptionBudget:
+    enabled: true
+  podTemplate:
+    spec:
+      affinity:
+        podAntiAffinity:
+          # pod-template-hash limits this to one revision, so a rollout's surge
+          # pod can share a node with the old ones. While a node is down, the
+          # second replica stays Pending.
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: pocket-id
+              matchLabelKeys:
+                - pod-template-hash
   env:
     - name: TZ
       value: "${TIMEZONE}"

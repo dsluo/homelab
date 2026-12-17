@@ -10,10 +10,6 @@ spec:
     name: pocket-id-operator
   interval: 1h
   values:
-    # Chart 0.16.3 defaults this to true and renders its own security/pocket-id,
-    # so keep it until helm-controller can no longer see the old chart.
-    instance:
-      enabled: false
     operator:
       # The template's <name>-light.webp 404s for most apps, and pocket-id v3
       # rejects each one on every sync. Clients get no dark logo, so pocket-id
