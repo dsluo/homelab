@@ -21,14 +21,16 @@ spec:
     spec:
       affinity:
         podAntiAffinity:
-          # Preferred, not required: a rollout surges a third pod onto two nodes.
-          preferredDuringSchedulingIgnoredDuringExecution:
-            - weight: 100
-              podAffinityTerm:
-                topologyKey: kubernetes.io/hostname
-                labelSelector:
-                  matchLabels:
-                    app.kubernetes.io/name: pocket-id
+          # pod-template-hash limits this to one revision, so a rollout's surge
+          # pod can share a node with the old ones. While a node is down, the
+          # second replica stays Pending.
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: pocket-id
+              matchLabelKeys:
+                - pod-template-hash
   env:
     - name: TZ
       value: "${TIMEZONE}"
