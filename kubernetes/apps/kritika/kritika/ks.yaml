@@ -47,7 +47,7 @@ spec:
   postBuild:
     substitute:
       APP: *app
-      APP_ICON_URL: "https://github.com/home-operations.png"
+      APP_ICON_URL: "https://raw.githubusercontent.com/home-operations/kritika/main/internal/web/public/favicon.svg"
       # kritika's migrations need these before its first start, but nothing
       # orders the HelmRelease after kritika-db: first boot crash-loops until
       # CNPG has created them.
