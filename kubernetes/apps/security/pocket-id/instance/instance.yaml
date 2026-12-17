@@ -14,12 +14,6 @@ spec:
   env:
     - name: TZ
       value: "${TIMEZONE}"
-    # Read once by the v2->v3 upgrade to seed per-user email preferences,
-    # which replaced these settings in v3. Remove after the upgrade.
-    - name: EMAIL_LOGIN_NOTIFICATION_ENABLED
-      value: "true"
-    - name: EMAIL_API_KEY_EXPIRATION_ENABLED
-      value: "true"
 
   # Client ID Metadata Documents, which pocket-id implements instead of Dynamic
   # Client Registration (deprecated in the MCP spec as of 2026-07-28, declined

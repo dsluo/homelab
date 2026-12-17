@@ -14,6 +14,10 @@ spec:
     # so keep it until helm-controller can no longer see the old chart.
     instance:
       enabled: false
+    operator:
+      # Most apps have no -light icon, and pocket-id v3 rejects each 404 on
+      # every sync. Dark logos already uploaded stay.
+      defaultDarkLogoUrl: ""
     metrics:
       enabled: true
       serviceMonitor:
