@@ -13,6 +13,7 @@ spec:
       namespace: kube-system
   components:
     - ../../../../components/oidc/envoy
+    - ../../../../components/oidc/dark-logo
     - ../../../../components/kopiur
   interval: 1h
   path: ./kubernetes/apps/maker/orcaslicer/app

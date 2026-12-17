@@ -18,6 +18,7 @@ spec:
   components:
     - ../../../../components/database
     - ../../../../components/oidc
+    - ../../../../components/oidc/dark-logo
     - ../../../../components/kopiur
     - ../../../../components/llm-key
   postBuild:
