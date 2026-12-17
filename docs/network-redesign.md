@@ -397,7 +397,7 @@ The zones and policies stay as they are until phase 6.
 2. Networks: delete Online IoT and Internode, move Cameras to VLAN 31 and
    10.0.31.0/24, rename Offline IoT to IoT and Internal Services to Servers,
    move WireGuard to 10.0.60.0/24 and reissue the client configs. IPv6 and mDNS
-   per section 7. Done on the UDM; the MacBook WireGuard config is not reissued.
+   per section 7. Done.
 3. DNS records and DHCP reservations, private keys on `thingernet`, bands on
    `hello world`. Forget `sw-util`. Done: the DNS records, reservations for
    the NAS, JetKVM and PDUs, and `sw-util`. Open: the Wi-Fi settings.
@@ -770,7 +770,8 @@ worked. The cause was not looked into.
   pod, so this was not tried.
 - That an IoT device off the allowlist has no internet. The policies are in
   place; no such device was observed trying.
-- The WireGuard paths under the new zones. No client was connected.
+- Teleport under the new zones. No Teleport client was connected; WireGuard
+  was checked on 2026-12-17.
 - Whether the media players Home Assistant shows as unavailable (the Denon
   receiver, two speakers, two TVs) were already offline before phase 6. No
   baseline was taken for them.

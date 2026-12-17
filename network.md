@@ -54,6 +54,8 @@ sw-access-poe   CRS328-24P-4S+, management 10.0.20.3 in band
 
 Reserved, not created: 50 (guest), 11-19, 21-29, 32-39, 43-49.
 
+WireGuard clients dial the WAN address itself, port 10000: no DNS name follows
+it, so a new WAN address breaks every client config.
 The UniFi UI does not show Teleport's range; the unifi MCP reads and sets it.
 That Teleport clients land in the Vpn zone is assumed, not yet seen with a
 connected client.
