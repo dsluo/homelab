@@ -15,8 +15,8 @@ spec:
     instance:
       enabled: false
     operator:
-      # Most apps have no -light icon, and pocket-id v3 rejects each 404 on
-      # every sync. Dark logos already uploaded stay.
+      # The template's <name>-light.webp 404s for most apps, and pocket-id v3
+      # rejects each one on every sync. Apps set APP_DARK_ICON_URL instead.
       defaultDarkLogoUrl: ""
     metrics:
       enabled: true

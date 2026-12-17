@@ -13,6 +13,9 @@ spec:
   pkceEnabled: ${OIDC_PKCE_ENABLED:=false}
   logo:
     logoUrl: ${APP_ICON_URL}
+    # The icon's white variant, set only where the color icon gets lost on a
+    # dark background, as pocket-id's own logo picker does.
+    darkLogoUrl: ${APP_DARK_ICON_URL:=}
   secret:
     keys:
       clientID: OIDC_CLIENT_ID

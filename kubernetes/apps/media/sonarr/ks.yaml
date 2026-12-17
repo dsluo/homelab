@@ -22,6 +22,7 @@ spec:
     substitute:
       APP: *app
       APP_ICON_URL: "https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/sonarr.svg"
+      APP_DARK_ICON_URL: "https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/sonarr-light.svg"
       OIDC_APP_NAME: Sonarr
       KOPIUR_CAPACITY: 5Gi
       KOPIUR_UID: "4007"

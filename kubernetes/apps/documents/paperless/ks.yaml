@@ -24,6 +24,7 @@ spec:
     substitute:
       APP: *app
       APP_ICON_URL: "https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/paperless-ngx.svg"
+      APP_DARK_ICON_URL: "https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/paperless-ngx-light.svg"
       OIDC_APP_NAME: Paperless
       OIDC_PKCE_ENABLED: "true"
       OIDC_CALLBACK_PATH: /accounts/oidc/pocket-id/login/callback/
