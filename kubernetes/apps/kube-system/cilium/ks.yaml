@@ -39,6 +39,7 @@ spec:
       namespace: observability
   components:
     - ../../../../components/oidc/envoy
+    - ../../../../components/oidc/dark-logo
   interval: 1h
   path: ./kubernetes/apps/kube-system/cilium/hubble
   postBuild:

@@ -14,6 +14,7 @@ spec:
   components:
     - ../../../../components/kopiur
     - ../../../../components/oidc
+    - ../../../../components/oidc/dark-logo
   interval: 1h
   path: ./kubernetes/apps/social/continuwuity/app
   postBuild:

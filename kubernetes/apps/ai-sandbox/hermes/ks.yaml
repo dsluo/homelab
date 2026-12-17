@@ -17,6 +17,7 @@ spec:
     # Pocket-ID itself via its bundled self-hosted OIDC provider. One redirect
     # flow instead of two. See README.md "Authentication".
     - ../../../../components/oidc
+    - ../../../../components/oidc/dark-logo
     - ../../../../components/kopiur
     - ../../../../components/llm-key
   dependsOn:

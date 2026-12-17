@@ -15,6 +15,7 @@ spec:
       namespace: kube-system
   components:
     - ../../../../components/oidc/envoy
+    - ../../../../components/oidc/dark-logo
     - ../../../../components/kopiur
     - ../../../../components/llm-key
   interval: 1h
