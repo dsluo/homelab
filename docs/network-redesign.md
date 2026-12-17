@@ -320,7 +320,7 @@ between the UDM and the switches is tagged only.
 
 | Part | Now |
 |---|---|
-| UDM Pro | Networks done: Online IoT and Internode deleted, Cameras on VLAN 31 and 10.0.31.0/24, Offline IoT renamed IoT, Internal Services renamed Servers, router advertisements on Trusted only. mDNS reflects Trusted, IoT and Servers. Every network is in its new firewall zone with the section 6 policies. Still open: WireGuard on 192.168.3.0/24. |
+| UDM Pro | Networks done: Online IoT and Internode deleted, Cameras on VLAN 31 and 10.0.31.0/24, Offline IoT renamed IoT, Internal Services renamed Servers, router advertisements on Trusted only. mDNS reflects Trusted, IoT and Servers. Every network is in its new firewall zone with the section 6 policies. WireGuard on 10.0.60.0/24 and Teleport on 10.0.61.0/24, both in the Vpn zone with Trusted's access. |
 | UDM ports | 1 NAS management (10.0.20.40). 2-3 disabled, with the node onboard NICs cabled to them. 4 Management, active, not yet tested with a laptop. 5, 6 and 9 disabled; 6 carried ap-downstairs until it moved to `sw-access-poe`. 7 Home Assistant, which tags VLAN 40 itself. 8 JetKVM (10.0.20.30). 11 trunk to `sw-core` sfp23: tagged 10, 20, 30, 31, 40, 42, nothing untagged. |
 | Switches | Both configured, with VLAN filtering on and RouterOS 7.25.2. `sw-core` is the spanning tree root, managed at 10.0.20.2; `sw-access-poe` is managed at 10.0.20.3, with the PDUs on 10.0.20.20-22. Unused ports are disabled. In RouterOS the `sw-core` ports are named `sfp-sfpplus1` to `sfp-sfpplus24`. Both are described in OpenTofu (`infra/sw_core`, `infra/sw_access_poe`), imported from the live switches, with empty plans. |
 | NAS | `bond0` (failover, both 10G links), VLAN 40 with a bridge holding 10.0.40.40, VLAN 41 with 10.0.41.40. NFS on 10.0.41.40 only, exports allow 10.0.41.0/24 only. Admin UI on 10.0.20.40 only. |
@@ -397,7 +397,7 @@ The zones and policies stay as they are until phase 6.
 2. Networks: delete Online IoT and Internode, move Cameras to VLAN 31 and
    10.0.31.0/24, rename Offline IoT to IoT and Internal Services to Servers,
    move WireGuard to 10.0.60.0/24 and reissue the client configs. IPv6 and mDNS
-   per section 7. Still open: WireGuard, in the console.
+   per section 7. Done.
 3. DNS records and DHCP reservations, private keys on `thingernet`, bands on
    `hello world`. Forget `sw-util`. Done: the DNS records, reservations for
    the NAS, JetKVM and PDUs, and `sw-util`. Open: the Wi-Fi settings.
@@ -770,7 +770,8 @@ worked. The cause was not looked into.
   pod, so this was not tried.
 - That an IoT device off the allowlist has no internet. The policies are in
   place; no such device was observed trying.
-- The WireGuard paths under the new zones. No client was connected.
+- Teleport under the new zones. No Teleport client was connected; WireGuard
+  was checked on 2026-12-17.
 - Whether the media players Home Assistant shows as unavailable (the Denon
   receiver, two speakers, two TVs) were already offline before phase 6. No
   baseline was taken for them.
