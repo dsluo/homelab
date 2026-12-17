@@ -39,7 +39,6 @@ spec:
       namespace: observability
   components:
     - ../../../../components/oidc/envoy
-    - ../../../../components/oidc/dark-logo
   interval: 1h
   path: ./kubernetes/apps/kube-system/cilium/hubble
   postBuild:
@@ -51,7 +50,6 @@ spec:
       NETPOL_APP: hubble-ui
       OIDC_APP_NAME: Hubble
       APP_ICON_URL: "https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/cilium.svg"
-      APP_DARK_ICON_URL: "https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/cilium-light.svg"
     substituteFrom:
       - name: cluster-global-config
         kind: ConfigMap

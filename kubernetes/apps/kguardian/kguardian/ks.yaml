@@ -20,7 +20,7 @@ spec:
   postBuild:
     substitute:
       APP: *app
-      APP_ICON_URL: "https://raw.githubusercontent.com/kguardian-dev/kguardian/main/docs/logo/light.svg"
+      APP_ICON_URL: "https://raw.githubusercontent.com/kguardian-dev/kguardian/main/docs/favicon.svg"
       # The UI is what the SecurityPolicy gates, so components/oidc/envoy's
       # default-deny has to select it. `app.kubernetes.io/name: kguardian`
       # would select the controller DaemonSet instead.
