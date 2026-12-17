@@ -1,0 +1,15 @@
+---
+# Proves to the console that a request came through this route. If the Secret
+# is missing, Envoy answers 500 rather than forwarding without it.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: HTTPRouteFilter
+metadata:
+  name: kopiur-ui-proxy-token
+spec:
+  credentialInjection:
+    header: X-Kopiur-Proxy-Token
+    # The default (false) keeps a token the browser sent.
+    overwrite: true
+    credential:
+      valueRef:
+        name: kopiur-ui-proxy-token
