@@ -46,6 +46,6 @@ TALOSCONFIG = "{{config_root}}/talos/talosconfig"
 "aqua:opentofu" = "1.13.12"
 "aqua:opentofu/tofu-ls" = "0.5.3"
 # ai/mcp
-"github:grafana/mcp-grafana" = "2.9.0"
+"github:grafana/mcp-grafana" = "2.10.0"
 "pipx:unifi-network-mcp" = "0.59.0"
 "pipx:mcp-server-mikrotik" = "0.37.0.0"
