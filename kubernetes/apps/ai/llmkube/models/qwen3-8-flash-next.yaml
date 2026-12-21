@@ -26,33 +26,19 @@ apiVersion: inference.llmkube.dev/v1alpha1
 kind: InferenceService
 metadata:
   name: qwen3-8-flash-next
-  annotations:
-    # Radiance has no /slots; without this the generic runtime has no idle
-    # probe and the ModelPool never swaps away from it.
-    inference.llmkube.dev/idle-metric: vllm:num_requests_running
 spec:
   modelRef: qwen3-8-flash-next
-  runtime: generic
-  stageModel: true
+  runtime: radiance
   image: docker.io/stilldeadcode/radiance:2.10.1@sha256:50b818f14d8e54b01948386863575f2a17ca12cd9d0cc19d6ed13c1cdc3f5a85
   priorityClassName: gpu-preemptible
 
-  # Radiance 2.x takes only `--config FILE`. Kubernetes substitutes
-  # $(LLMKUBE_MODEL_PATH) before the shell runs; the quoted heredoc keeps the
-  # rest literal.
-  command: ["/bin/sh", "-c"]
-  args:
-    - |
-      cat > /tmp/radiance.yaml <<'EOF'
-      server:
-        host: "::"
-        port: 8080
+  # LLMKube adds server.host/port and this model's staged path.
+  radianceConfig:
+    config: |
       memory:
         gpu-headroom-mib: 160
       models:
-        # Must equal the ModelRouter backend name llm-gateway forwards.
         qwen3-8-flash-next:
-          model: $(LLMKUBE_MODEL_PATH)
           tp: 2
           tp-wire: exact
           max-num-seqs: 8
@@ -75,8 +61,6 @@ spec:
           prefix-cache-mib: 8192
           # In VRAM the 857 MiB/card tower comes out of the KV cache.
           vision-tower-placement: ram
-      EOF
-      exec /opt/radiance/bin/radiance --config /tmp/radiance.yaml
 
   # RuntimeDefault refuses io_uring (the n-gram reads) and ROCm's NUMA calls.
   # The profile is a talos1 machine-config file (talos/patches/node/talos1/).
@@ -107,19 +91,8 @@ spec:
     memoryLimit: 48Gi
     gpu: 2
 
-  probeOverrides:
-    # A cold start reads 114 GiB off the cache PVC.
-    startup:
-      httpGet:
-        path: /health
-        port: 8080
-      periodSeconds: 10
-      failureThreshold: 180
-    readiness:
-      httpGet:
-        path: /health
-        port: 8080
-      periodSeconds: 10
+  # A cold start reads 114 GiB off the cache PVC; LLMKube's default startup probe allows 15m.
+  startupTimeout: 30m
 
   endpoint:
     port: 8080
