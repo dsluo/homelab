@@ -10,9 +10,10 @@ spec:
   # Matches the ModelPool default, so an unknown model name does not force a swap.
   defaultRoute: qwen3-8-flash-next
   backends:
-    - name: qwen3-8-27b-mtp
-      inferenceServiceRef:
-        name: qwen3-8-27b-mtp
+    # Disabled with the 27B (./kustomization.yaml).
+    # - name: qwen3-8-27b-mtp
+    #   inferenceServiceRef:
+    #     name: qwen3-8-27b-mtp
     - name: qwen3-8-flash-next
       inferenceServiceRef:
         name: qwen3-8-flash-next

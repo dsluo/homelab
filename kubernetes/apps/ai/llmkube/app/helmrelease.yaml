@@ -103,7 +103,7 @@ spec:
           # Defers the runtime dashboards to the operator, which publishes each
           # only while an InferenceService on that runtime exists. vLLM and
           # SGLang stay unfiled; 0.9.14 added llamacpp to that set, so its
-          # dashboard is published here off the three llamacpp services.
+          # dashboard is published here off the llamacpp services.
           mode: auto
           instanceSelector:
             matchLabels:
