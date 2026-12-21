@@ -34,7 +34,7 @@ spec:
   modelRef: qwen3-8-27b-mtp
   runtime: llamacpp
   # gfx1201 is in the upstream ROCm image's build targets.
-  image: ghcr.io/ggml-org/llama.cpp:server-rocm-b13537@sha256:c39b292d5928055fc3202ee1e8a12852e8c40a912e062d8575ae99969e1f85d6
+  image: ghcr.io/ggml-org/llama.cpp:server-rocm-b13559@sha256:1bbbb57f2ef1859f6a008610ad76ebcda46588fbdd62972ddd2a6f913a03a611
   # No replicas: the ModelPool owns them, and a value here makes Flux fight it.
 
   # --- typed preset fields ---
