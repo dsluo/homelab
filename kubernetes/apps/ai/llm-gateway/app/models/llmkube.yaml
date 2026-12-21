@@ -16,31 +16,6 @@
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel
 metadata:
-  name: llmkube-qwen3-8-27b-mtp
-spec:
-  parentRefs:
-    - group: gateway.networking.k8s.io
-      kind: Gateway
-      name: llm-gateway
-      sectionName: http
-  match:
-    model: llmkube/Qwen/Qwen3.8-27B-MTP
-  provider: Custom
-  # The router-proxy, not the Service: qwen is a ModelPool member, and the
-  # proxy is what makes a non-resident member resident before dispatching.
-  baseURL: http://inference-router-proxy.ai.svc.cluster.local:8080/v1
-  custom:
-    providerOverride: llmkube
-    formats:
-      - type: Completions
-  policies:
-    transformations:
-      - field: model
-        expression: 'llmRequest.model.stripPrefix("llmkube/Qwen/Qwen3.8-27B-MTP") + "qwen3-8-27b-mtp"'
----
-apiVersion: agentgateway.dev/v1alpha1
-kind: AgentgatewayModel
-metadata:
   name: llmkube-qwen3-8-flash-next
 spec:
   parentRefs:
