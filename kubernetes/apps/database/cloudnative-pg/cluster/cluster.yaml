@@ -41,6 +41,9 @@ spec:
       parameters:
         # WALs + primary (PITR-capable) base backups go to Backblaze B2.
         barmanObjectName: backblaze
+        # One folder per PG major: pg_upgrade resets the system ID and timeline,
+        # so the new major's WAL must not land in the old major's folder.
+        serverName: postgres-pg19
 
   bootstrap:
     # initdb:
@@ -79,9 +82,9 @@ spec:
       memory: 2Gi
 
   postgresql:
-    # VectorChord (memini's vector store) is an index AM: it has to be preloaded
-    # to be creatable at all, so this is cluster-wide even though one tenant uses
-    # it. pgvector, which vchord builds on, comes from the base image.
+    # VectorChord (vector indexes for memini, immich and kritika) is an index AM:
+    # it has to be preloaded to be creatable at all, so this is cluster-wide.
+    # pgvector, which vchord builds on, comes from the base image.
     shared_preload_libraries:
       - vchord
     extensions:
@@ -89,11 +92,12 @@ spec:
         image:
           reference: ghcr.io/home-operations/vchord:1.5.0@sha256:97b4a1aa15b65c29fa97e84b4270cb235e7bd39e80d4a4b2e91d9fa17997566d
         # The image ships every PG major; these paths pick one and must follow
-        # imageName's major.
+        # imageName's major in the same commit: the major-upgrade Job takes the
+        # new paths from the spec and the old ones from status.
         dynamic_library_path:
-          - /usr/lib/postgresql/18/lib/
+          - /usr/lib/postgresql/19/lib/
         extension_control_path:
-          - /usr/share/postgresql/18/
+          - /usr/share/postgresql/19/
 
   monitoring:
     enablePodMonitor: true
