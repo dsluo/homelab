@@ -53,7 +53,7 @@ spec:
           *app :
             image:
               repository: docker.io/nousresearch/hermes-agent
-              tag: v1.0.6@sha256:31757ca295c4f050a47c2712bf9f2dcb5bc5d0ce3478c9709aa730d81388638b
+              tag: v1.0.8@sha256:9e2becbb852d515be0261ae813bffbfc5bd0389446e90e7518f93b4d58be90a0
             # NOT `command:` — the image ENTRYPOINT is a dispatcher
             # (docker/entrypoint-dispatch.sh) that exec's s6-overlay's /init when
             # it owns PID 1, which is what supervises the gateway.
