@@ -91,7 +91,7 @@ spec:
     memoryLimit: 48Gi
     gpu: 2
 
-  # A cold start reads 114 GiB off the cache PVC; the runtime's own budget is 15m.
+  # A cold start reads 114 GiB off the cache PVC; LLMKube's default startup probe allows 15m.
   startupTimeout: 30m
 
   endpoint:
