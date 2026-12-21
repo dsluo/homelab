@@ -5,12 +5,12 @@ resources:
   - ./externalsecret.yaml
   - ./priorityclass.yaml
   - ./resourceclaimtemplate.yaml
-  # The 27B is disabled while unused. Re-enable it with modelpool.yaml, which
-  # keeps it and flash-next from both claiming the R9700s, its backend in
-  # modelrouter.yaml, and its llm-gateway model in that app's models/.
+  # The 27B is disabled while unused. Re-enable it with its member in
+  # modelpool.yaml, its backend in modelrouter.yaml, its llm-gateway model and
+  # its Atuin AI model.
   # - ./qwen3-8-27b-mtp.yaml
-  # - ./modelpool.yaml
   - ./qwen3-8-flash-next.yaml
   - ./qwen3-embedding-0-6b.yaml
   - ./qwen3-reranker-0-6b.yaml
+  - ./modelpool.yaml
   - ./modelrouter.yaml
