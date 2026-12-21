@@ -29,7 +29,7 @@ metadata:
 spec:
   modelRef: qwen3-8-flash-next
   runtime: radiance
-  image: docker.io/stilldeadcode/radiance:2.10.1@sha256:50b818f14d8e54b01948386863575f2a17ca12cd9d0cc19d6ed13c1cdc3f5a85
+  image: docker.io/stilldeadcode/radiance:2.11.0@sha256:b56da29bb34220667a785a6f0c576ab4ba8d5a371dfea884c1f62b3f79502c51
   priorityClassName: gpu-preemptible
 
   # LLMKube adds server.host/port and this model's staged path.
