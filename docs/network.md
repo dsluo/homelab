@@ -91,6 +91,7 @@ Local domain `lan`, served by the UDM.
 | `storage-mgmt.lan` | 10.0.20.40 | admin UI, and the TrueNAS OpenTofu endpoint |
 | `storage-nfs.lan` | 10.0.41.40 | what the cluster mounts |
 | `crayon.club` | forward to 10.0.42.128 | k8s-gateway, unchanged |
+| `hass.crayon.club` | 10.0.40.31 | Home Assistant over HTTPS; overrides the forward above |
 | `contabostorage.com` | forward to 1.1.1.1 | carry over as is |
 
 ## Wi-Fi
@@ -115,7 +116,17 @@ Zone-based on the UDM. A dash means blocked.
 | Servers, Kubernetes | all | - | UDP 161 to the PDUs | all | all | self | self |
 | IoT | NTP, plus allowlisted devices | - | - | self | - | Home Assistant; the scanner to SMB | - |
 | Cameras | NTP only | - | - | - | self | - | - |
-| Management | all | - | self | - | - | - | - |
+| Management | all | - | self | - | - | Home Assistant on 8123 | - |
+
+Exception: for traffic routed by the UDM, only admin devices and Management can
+reach Home Assistant's plain HTTP port, TCP 8123 on 10.0.40.31, as a fallback for
+when HTTPS is broken. The rest of Trusted, VPN, IoT and Kubernetes (VLAN 42) are
+blocked from it and use `https://hass.crayon.club`; port 80 redirects there. The
+NAS can still reach 8123, because traffic within VLAN 40 does not pass the router.
+
+UniFi applies the first matching rule, so each 8123 block has to stay above the
+broad allow for its zone. On Trusted the order is the admin device allow, the
+block, then the broad allow; with the block first, admin devices lose access too.
 
 The scanner reaches only TCP 445 (SMB) on 10.0.40.40, matched by MAC address.
 "NAS, HA, VIPs" is `10.0.40.0/24` and `10.0.42.128/25`. "Node addresses" is
