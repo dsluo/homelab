@@ -48,4 +48,4 @@ TALOSCONFIG = "{{config_root}}/talos/talosconfig"
 # ai/mcp
 "github:grafana/mcp-grafana" = "2.10.0"
 "pipx:unifi-network-mcp" = "0.60.3"
-"pipx:mcp-server-mikrotik" = "0.40.0.0"
+"pipx:mcp-server-mikrotik" = "0.41.0.0"
