@@ -1,8 +1,8 @@
 # Network
 
-The reference for how the network is laid out. The reasoning, the firewall
-policies in full and the bring-up history are in
-[docs/network-redesign.md](docs/network-redesign.md).
+The reference for how the network is laid out now. Record changes here.
+[network-redesign.md](network-redesign.md) is the history of the
+December 2026 restructuring: the reasoning and the bring-up steps.
 
 ## Topology
 

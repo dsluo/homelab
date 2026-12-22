@@ -1,5 +1,8 @@
 # Network redesign plan
 
+> **Historical.** This records the December 2026 restructuring and is not kept
+> up to date. The current network is in [network.md](network.md).
+
 Status: in progress. Phases 1 to 4 and 6 to 9 were applied on 2026-12-05 and 06, apart from
 the items section 9 lists as open. The plan page renders this file with
 tickable steps.
