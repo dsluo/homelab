@@ -133,4 +133,5 @@ The scanner reaches only TCP 445 (SMB) on 10.0.40.40, matched by MAC address.
 `10.0.42.0/25`. Admin devices are matched by MAC address, so an admin device
 on the VPN gets only VPN access. Every zone reaches the UDM for DNS, DHCP, NTP,
 mDNS and ping (VPN: DNS, NTP and ping); the rest of the UDM is for admin
-devices and Management.
+devices and Management. The one exception is Home Assistant, which reaches the
+controller on 10.0.40.1, TCP 443, for its UniFi integration.
