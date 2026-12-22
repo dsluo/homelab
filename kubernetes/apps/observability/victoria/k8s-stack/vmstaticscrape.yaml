@@ -9,8 +9,8 @@ spec:
 
   targetEndpoints:
     - targets:
-        - "homeassistant.lan"
-      scheme: http
+        - "hass.${DOMAIN}"
+      scheme: https
       path: /api/prometheus
 
       bearerTokenSecret:
