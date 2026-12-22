@@ -69,6 +69,10 @@ spec:
             configBlock: |-
               name exact pocket-id.${DOMAIN} pocket-id.security.svc.cluster.local
               answer auto
+          # Home Assistant is outside the cluster, so k8s-gateway has no record
+          # for it; UniFi does. Must precede the ${DOMAIN} forward: first match wins.
+          - name: forward
+            parameters: hass.${DOMAIN} /etc/resolv.conf
           - name: forward
             parameters: ${DOMAIN} 10.0.42.128
           - name: forward
