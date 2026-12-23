@@ -52,11 +52,19 @@ spec:
     recovery:
       database: *default
       owner: *default
-      source: backblaze
+      source: backblaze-pg19
 
   externalClusters:
     # recovery.source picks one of these; the others are just available targets
     # to flip to (e.g. recover from garage before B2 has its first backup).
+    - name: backblaze-pg19
+      plugin:
+        name: barman-cloud.cloudnative-pg.io
+        parameters:
+          barmanObjectName: backblaze
+          serverName: postgres-pg19
+    # PG18 archive, ends 2026-12-23. Restoring it needs the 18.7 imageName and
+    # the vchord 18 paths below.
     - name: backblaze
       plugin:
         name: barman-cloud.cloudnative-pg.io
