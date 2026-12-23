@@ -14,6 +14,17 @@ terraform {
   }
 }
 
+# No mock outputs: a plan built on a mocked key would apply the mock. Apply
+# ../backblaze first.
+dependency "backblaze" {
+  config_path = "../backblaze"
+}
+
 inputs = {
   insecure = include.root.locals.secrets.truenas.insecure
+  b2_cnpg_mirror = {
+    bucket = include.root.locals.secrets.backblaze.backup_bucket_name
+    key_id = dependency.backblaze.outputs.cnpg_mirror_key.id
+    key    = dependency.backblaze.outputs.cnpg_mirror_key.key
+  }
 }

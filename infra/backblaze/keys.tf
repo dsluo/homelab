@@ -26,6 +26,18 @@ resource "b2_application_key" "kopiur" {
   name_prefix = "kopia/"
 }
 
+# Read-only: the NAS pulls a mirror of cnpg/ with it (infra/truenas/cloudsync.tf).
+resource "b2_application_key" "cnpg_mirror" {
+  key_name   = "cnpg-mirror"
+  bucket_ids = [b2_bucket.homelab_backups.bucket_id]
+  capabilities = [
+    "listBuckets",
+    "listFiles",
+    "readFiles",
+  ]
+  name_prefix = "cnpg/"
+}
+
 data "onepassword_vault" "vault" {
   name = var.onepassword.vault
 }
