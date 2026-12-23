@@ -27,4 +27,12 @@ remote_state {
     skip_region_validation      = true
     use_path_style              = true
   }
+
+  # State and plan files are unreadable without this passphrase. The fallback
+  # reads the old plaintext state for one apply; swap it for enforced = true.
+  encryption = {
+    key_provider = "pbkdf2"
+    passphrase   = local.secrets.backend.state_passphrase
+    fallback     = { method = "unencrypted" }
+  }
 }
