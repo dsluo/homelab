@@ -28,6 +28,10 @@ remote_state {
     use_path_style              = true
   }
 
+  # The optimized dependency read reuses a unit's old backend.tf, which has no
+  # encryption config if the unit was initialized before it was added.
+  disable_dependency_optimization = true
+
   # State and plan files are unreadable without this passphrase.
   encryption = {
     key_provider = "pbkdf2"
