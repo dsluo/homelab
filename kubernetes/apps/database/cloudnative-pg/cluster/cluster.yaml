@@ -56,7 +56,7 @@ spec:
 
   externalClusters:
     # recovery.source picks one of these; the others are just available targets
-    # to flip to (e.g. recover from garage before B2 has its first backup).
+    # to flip to.
     - name: backblaze-pg19
       plugin:
         name: barman-cloud.cloudnative-pg.io
@@ -71,12 +71,15 @@ spec:
         parameters:
           barmanObjectName: backblaze
           serverName: postgres
+    # Empty until needed: the plugin writes to one store only. The NAS mirrors
+    # the B2 archive into warm/backups/cnpg (infra/truenas); copy that into the
+    # garage cnpg bucket before recovering from here.
     - name: garage
       plugin:
         name: barman-cloud.cloudnative-pg.io
         parameters:
           barmanObjectName: garage
-          serverName: postgres
+          serverName: postgres-pg19
 
   # Headroom for kguardian, whose flow ingest and the autovacuum behind it are
   # the heaviest tenant here — upstream sizes a kguardian-only Postgres at the

@@ -26,6 +26,21 @@ resource "b2_application_key" "kopiur" {
   name_prefix = "kopia/"
 }
 
+# Read-only: the NAS pulls a mirror of cnpg/ with it (infra/truenas/cloudsync.tf).
+# bucket_id, not bucket_ids: TrueNAS 25.10's rclone authorizes with B2 API v1,
+# which rejects the multi-bucket keys that bucket_ids creates.
+# No name_prefix: TrueNAS lists the bucket root to check the folder exists, and
+# a key limited to cnpg/ sees nothing there.
+resource "b2_application_key" "cnpg_mirror" {
+  key_name  = "cnpg-mirror"
+  bucket_id = b2_bucket.homelab_backups.bucket_id
+  capabilities = [
+    "listBuckets",
+    "listFiles",
+    "readFiles",
+  ]
+}
+
 data "onepassword_vault" "vault" {
   name = var.onepassword.vault
 }
