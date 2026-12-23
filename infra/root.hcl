@@ -27,4 +27,15 @@ remote_state {
     skip_region_validation      = true
     use_path_style              = true
   }
+
+  # The optimized dependency read reuses a unit's old backend.tf, which has no
+  # encryption config if the unit was initialized before it was added.
+  disable_dependency_optimization = true
+
+  # State and plan files are unreadable without this passphrase.
+  encryption = {
+    key_provider = "pbkdf2"
+    passphrase   = local.secrets.backend.state_passphrase
+    enforced     = true
+  }
 }
