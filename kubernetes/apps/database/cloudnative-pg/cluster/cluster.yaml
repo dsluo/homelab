@@ -63,8 +63,8 @@ spec:
         parameters:
           barmanObjectName: backblaze
           serverName: postgres-pg19
-    # PG18 archive, ends 2026-12-23. Restoring it needs the 18.7 imageName and
-    # the vchord 18 paths below.
+    # PG18 archive, ends 2026-12-23. Restoring it needs the 18.7 imageName, the
+    # vchord 18 paths below, and the archiver serverName above off postgres-pg19.
     - name: backblaze
       plugin:
         name: barman-cloud.cloudnative-pg.io
