@@ -27,9 +27,11 @@ resource "b2_application_key" "kopiur" {
 }
 
 # Read-only: the NAS pulls a mirror of cnpg/ with it (infra/truenas/cloudsync.tf).
+# bucket_id, not bucket_ids: TrueNAS 25.10's rclone authorizes with B2 API v1,
+# which rejects the multi-bucket keys that bucket_ids creates.
 resource "b2_application_key" "cnpg_mirror" {
-  key_name   = "cnpg-mirror"
-  bucket_ids = [b2_bucket.homelab_backups.bucket_id]
+  key_name  = "cnpg-mirror"
+  bucket_id = b2_bucket.homelab_backups.bucket_id
   capabilities = [
     "listBuckets",
     "listFiles",

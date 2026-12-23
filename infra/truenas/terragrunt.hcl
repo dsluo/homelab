@@ -25,6 +25,6 @@ inputs = {
   b2_cnpg_mirror = {
     bucket = include.root.locals.secrets.backblaze.backup_bucket_name
     key_id = dependency.backblaze.outputs.cnpg_mirror_key.id
-    key    = dependency.backblaze.outputs.cnpg_mirror_key.key
   }
+  b2_cnpg_mirror_key = dependency.backblaze.outputs.cnpg_mirror_key.key
 }

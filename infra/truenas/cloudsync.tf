@@ -18,9 +18,9 @@ resource "truenas_cloudsync_credentials" "b2_cnpg_mirror" {
     type    = "B2"
     account = var.b2_cnpg_mirror.key_id
   })
-  # Bump the version when the key in infra/backblaze is rotated.
-  provider_secrets_wo         = jsonencode({ key = var.b2_cnpg_mirror.key })
-  provider_secrets_wo_version = 1
+  provider_secrets_wo = jsonencode({ key = var.b2_cnpg_mirror_key })
+  # Tied to the key ID so a replaced key resends its secret with it.
+  provider_secrets_wo_version = parseint(substr(sha256(var.b2_cnpg_mirror.key_id), 0, 13), 16)
 }
 
 resource "truenas_cloudsync_task" "cnpg_mirror" {
@@ -36,7 +36,7 @@ resource "truenas_cloudsync_task" "cnpg_mirror" {
     folder = "cnpg"
   })
 
-  # Minute 15 so each hourly warm snapshot holds a finished sync.
+  # Start at :15, after the :00 warm snapshot; snapshots do not wait for sync.
   schedule = {
     minute = "15"
     hour   = "*"
