@@ -10,6 +10,5 @@ spec:
         - name: gpu
           exactly:
             deviceClassName: gpu.intel.com
-            # Shared, not reserving: a reserving claim would lock jellyfin
-            # and immich off the single iGPU.
+            # Share the iGPU with Jellyfin and Immich without blocking regular claims.
             adminAccess: true
