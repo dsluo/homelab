@@ -21,7 +21,7 @@ metadata:
 spec:
   modelRef: qwen3-embedding-0-6b
   runtime: llamacpp
-  image: ghcr.io/ggml-org/llama.cpp:server-b13642@sha256:f023d5250214d4f28efa3edba6d095d8fe60cd8717d18f195135bf51827c4170
+  image: ghcr.io/ggml-org/llama.cpp:server-b13728@sha256:997afcc08f53e946733e60c3677171103c47cd0d588b68375f30eca3978a5647
   replicas: 1
   # CPU-only. The 7950X3D's AVX-512 runs it ~3x faster than talos0's 12700K,
   # with no measurable effect on flash-next's decode.
