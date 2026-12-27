@@ -1,7 +1,7 @@
 # Codex may start its shared daemon without the project mise environment.
 [mcp_servers.github]
 url = "https://api.githubcopilot.com/mcp/"
-http_headers_helper = "mise exec -- jq -ecn 'env.GITHUB_TOKEN | if length > 0 then {Authorization: \"Bearer \" + .} else error(\"GITHUB_TOKEN is unset\") end'"
+http_headers_helper = "mise exec aqua:jqlang/jq -- jq -ecn 'env.GITHUB_TOKEN | if length > 0 then {Authorization: \"Bearer \" + .} else error(\"GITHUB_TOKEN is unset\") end'"
 
 [mcp_servers.kguardian]
 url = "https://kguardian-mcp.crayon.club/mcp"
@@ -11,7 +11,7 @@ url = "https://konflate.crayon.club/mcp"
 
 [mcp_servers.kritika]
 url = "https://kritika.crayon.club/mcp"
-http_headers_helper = "mise exec -- jq -ecn 'env.KRITIKA_TOKEN | if length > 0 then {Authorization: \"Bearer \" + .} else error(\"KRITIKA_TOKEN is unset\") end'"
+http_headers_helper = "mise exec aqua:jqlang/jq -- jq -ecn 'env.KRITIKA_TOKEN | if length > 0 then {Authorization: \"Bearer \" + .} else error(\"KRITIKA_TOKEN is unset\") end'"
 
 [mcp_servers.grafana]
 command = "mcp-grafana"
