@@ -41,6 +41,7 @@ spec:
   # Pinned to the exact document rather than a claude.ai glob: the URL *is* the
   # client_id, so anything matched here can authenticate as a public client.
   cimdUrlAllowlist:
+    - "https://chatgpt.com/oauth/codex/client.json"
     - "https://claude.ai/oauth/claude-code-client-metadata"
     - "https://gist.githack.com/dsluo/688435a31421742fad1220894fc82805/raw/oauth-metadata.json"
 
