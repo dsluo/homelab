@@ -12,6 +12,14 @@ spec:
   values:
     # mostly yoinked from @m00nwatcher/homelab-cluster
     defaultPodOptions:
+      # Cluster DNS would forward public lookups outside the VPN.
+      dnsPolicy: None
+      dnsConfig:
+        nameservers: [127.0.0.2]
+        searches: [media.svc.cluster.local, svc.cluster.local, cluster.local]
+        options:
+          - name: ndots
+            value: "5"
       securityContext:
         fsGroup: 5001
         fsGroupChangePolicy: OnRootMismatch
@@ -37,7 +45,18 @@ spec:
             dependsOn: [coredns]
             image:
               repository: ghcr.io/qdm12/gluetun
-              tag: v3.41.3@sha256:fa19cc76b2af13d57a8d3dc3066f2ada061b1c761b8aecf989b3877c0486e027
+              tag: v3.41.4@sha256:b395fc6795b153dbbbee49e30a44b3684dc111e924d4ccdf0b48d9c42a40a3f6
+            # Clear crash leftovers before Gluetun installs the new tunnel's routing rules.
+            command:
+              - /bin/sh
+              - -ec
+              - |
+                if ip link show dev "$VPN_INTERFACE" >/dev/null 2>&1; then
+                  ip link delete dev "$VPN_INTERFACE"
+                fi
+                ip -4 rule flush table 51820
+                ip -6 rule flush table 51820
+                exec /gluetun-entrypoint
             restartPolicy: Always
             env:
               VPN_TYPE: wireguard
@@ -45,7 +64,8 @@ spec:
               PORT_FORWARD_ONLY: "on"
               VPN_PORT_FORWARDING: "on"
               BLOCK_MALICIOUS: "off" # https://github.com/qdm12/gluetun/issues/2054
-              DOT: "off"
+              DNS_SERVER: "off"
+              DNS_KEEP_NAMESERVER: "on"
               DNS_ADDRESS: 127.0.0.2
               FIREWALL_INPUT_PORTS: "8080,9999" # webui, healthcheck
               HEALTH_SERVER_ADDRESS: ":9999"
@@ -53,13 +73,6 @@ spec:
             envFrom:
               - secretRef:
                   name: qbittorrent-secret
-            lifecycle:
-              postStart:
-                exec:
-                  command:
-                    - "/bin/sh"
-                    - "-c"
-                    - "(ip rule del table 51820; ip -6 rule del table 51820) || true"
             probes:
               liveness: &probe
                 enabled: true
