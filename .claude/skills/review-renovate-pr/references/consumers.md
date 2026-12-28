@@ -6,14 +6,18 @@ repo, and update this file.
 
 ## OS / cluster core
 
-- **Talos** → pinned in `talos/talconfig.yaml` (`talosVersion`) **and** driven by
+- **Talos** → pinned in `talos/topf.yaml` (`talosVersion`) **and** driven by
   `kubernetes/apps/system-upgrade/tuppr/upgrades/talosupgrade.yaml`. Check that the factory
-  image for the new version publishes the system extensions this cluster uses. Blast radius:
-  a rolling power-cycle of **both nodes** — always last in a merge order.
-- **kubelet / Kubernetes** → `talos/talconfig.yaml` (`kubernetesVersion`) and
+  image for the new version publishes the system extensions listed in
+  `talos/schematics/<node>.yaml`, and that the config patches under `talos/patches/` are still
+  valid. Blast radius: a rolling power-cycle of **both nodes** — last in a merge order, except
+  for a kubelet PR that needs the new Talos (next entry).
+- **kubelet / Kubernetes** → `talos/topf.yaml` (`kubernetesVersion`) and
   `kubernetes/apps/system-upgrade/tuppr/upgrades/kubernetesupgrade.yaml`. Pinned independently
   of the version bundled in the Talos release — check the new Talos' supported kubelet range
-  when both bump in the same batch.
+  when both bump in the same batch. Each Talos release caps the Kubernetes minor it accepts
+  (`pkg/machinery/compatibility` at the Talos tag), so merge Talos first and let it finish
+  rolling to both nodes before merging the kubelet PR.
 - **Cilium, CoreDNS, cert-manager, flux-operator, flux-instance** → **two call sites each**:
   `bootstrap/helmfile.d/01-apps.yaml` (bootstrap) and their app dir under `kubernetes/apps/`.
   The failure mode is version drift between the two — a Renovate PR usually bumps both;
