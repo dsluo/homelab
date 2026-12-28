@@ -644,8 +644,8 @@ Done 2026-12-06. The provider imports by attribute (`interface=ether1`,
 `sw-access-poe` and 70 on `sw-core`. Two things show up in the first plan
 that are not changes on the switch: settings that always exist (services,
 DNS, identity, clock) count as "to add", and each ethernet port shows the
-provider filling in its own `factory_name` field. The old state files are
-kept in the state bucket as `tofu.tfstate.pre-wipe`.
+provider filling in its own `factory_name` field. The old state files were
+kept in the state bucket as `tofu.tfstate.pre-wipe` until 2026-12-23.
 
 Check: a second `terragrunt plan` in both stacks is empty.
 

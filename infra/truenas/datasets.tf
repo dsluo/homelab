@@ -20,7 +20,7 @@ resource "truenas_dataset" "scans" {
 
 resource "truenas_dataset" "media" {
   name  = "${truenas_pool.warm.name}/media"
-  quota = 5497558138880 # 5 TiB
+  quota = 8246337208320 # 7.5 TiB
 
   lifecycle {
     prevent_destroy = true
