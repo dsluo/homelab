@@ -16,6 +16,7 @@
   timezone: 'America/Detroit',
   ignorePaths: [
     '**/*.sops.*',
+    // Update the fixed YOLOv9 export environment together and test a fresh export.
     'kubernetes/apps/nvr/frigate/app/resources/export-requirements.*',
   ],
   flux: {
@@ -33,12 +34,18 @@
       '/^kustomization\\.ya?ml(?:\\.j2)?$/',
     ],
   },
+  // memini's chart labels its source as this Forgejo instance. detectPlatform()
+  // only sniffs hostnames containing "forgejo"/"gitea"/etc, so without this the
+  // host resolves to no platform and Renovate skips the changelog entirely.
+  // The releases API is public, so no token is needed.
   hostRules: [
     {
       matchHost: 'git.erwanleboucher.dev',
       hostType: 'forgejo',
     },
   ],
+  // Dashboards loaded straight from a repo tag, e.g. AMD's device-metrics-exporter
+  // grafana/ JSON, which neither its chart nor its operator ships.
   customManagers: [
     {
       description: 'Grafana dashboards pinned to a GitHub tag in a raw.githubusercontent.com URL',
@@ -65,6 +72,7 @@
       ],
       datasourceTemplate: 'github-releases',
       extractVersionTemplate: '^v(?<version>.+)$',
+      // The version is in both the tag and the asset name; a plain replace bumps only the tag.
       autoReplaceStringTemplate: 'https://github.com/{{{depName}}}/releases/download/v{{{newValue}}}/kubesearch-mcp-{{{newValue}}}.tgz',
     },
   ],
@@ -184,6 +192,7 @@
       matchPackageNames: [
         'ghcr.io/cloudnative-pg/postgresql',
       ],
+      // Tags are <version>-<flavor>-<distro>, so strip the suffix to build the URL.
       prBodyNotes: [
         "{{#if newVersion}}📝 [PostgreSQL {{lookup (split newVersion '-') 0}} release notes](https://www.postgresql.org/docs/release/{{lookup (split newVersion '-') 0}}/){{/if}}",
       ],
@@ -207,6 +216,9 @@
         'docker.io/nousresearch/hermes-agent',
       ],
       sourceUrl: 'https://github.com/NousResearch/hermes-agent',
+      // A single release ran to 40k characters, so inline notes drown the PR.
+      // Link each release in the jump instead; `releases` is empty for a
+      // digest-only update, hence the newVersion fallback.
       fetchChangeLogs: 'off',
       prBodyNotes: [
         '{{#if releases}}📝 Release notes: {{#each releases}}[`{{{version}}}`](https://github.com/NousResearch/hermes-agent/releases/tag/{{{version}}}){{#unless @last}} · {{/unless}}{{/each}}{{else}}📝 [Release notes for `{{{newVersion}}}`](https://github.com/NousResearch/hermes-agent/releases/tag/{{{newVersion}}}){{/if}}',
@@ -283,6 +295,7 @@
       schedule: [
         '* 0-6 * * 6',
       ],
+      // schedule only gates branch creation; existing branches still merge any time without this.
       automergeSchedule: [
         '* 0-6 * * 6',
       ],
