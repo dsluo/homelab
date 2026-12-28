@@ -20,8 +20,8 @@ Pick each reviewer's model and reasoning effort from its PR's update type and wh
 
 | Update type | Claude Code: Agent `model` / `effort` | Codex: `spawn_agent` `model` / `reasoning_effort` |
 |---|---|---|
-| Major, including 0.x minors | `opus` / `xhigh` (Opus 5.6) | `gpt-6.1-sol` / `xhigh` |
-| Minor | `opus` / `high` | `gpt-6.1-sol` / `high` |
+| Major, including 0.x minors | `opus` / `xhigh` (Opus 5.6) | `gpt-6.2-sol` / `xhigh` |
+| Minor | `opus` / `high` | `gpt-6.2-sol` / `high` |
 | Patch, digest | `sonnet` / `high` (Sonnet 5.6) | `gpt-6-luna` / `high` |
 
 - Take the update type from the `type/*` label, except that a minor bump of a 0.x package is major whatever its label says. Renovate labels these `type/minor` but puts a `!` in the title, so route any `!` title to the major tier; group titles like `Update flux-operator group` show no versions to check. A PR with no type label takes the major tier.
