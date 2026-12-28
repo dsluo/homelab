@@ -25,8 +25,7 @@ kind: KubeSchedulerConfig
 extraArgs:
   bind-address: "0.0.0.0"
 ---
-# cluster.etcd is not deprecated in v1.14; there is no KubeEtcdConfig.
-cluster:
-  etcd:
-    extraArgs:
-      listen-metrics-urls: http://0.0.0.0:2381
+apiVersion: v1alpha1
+kind: EtcdMemberConfig
+extraArgs:
+  listen-metrics-urls: http://0.0.0.0:2381
