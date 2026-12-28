@@ -38,6 +38,17 @@ spec:
             image:
               repository: ghcr.io/qdm12/gluetun
               tag: v3.41.4@sha256:b395fc6795b153dbbbee49e30a44b3684dc111e924d4ccdf0b48d9c42a40a3f6
+            # Clear crash leftovers before Gluetun installs the new tunnel's routing rules.
+            command:
+              - /bin/sh
+              - -ec
+              - |
+                if ip link show dev "$VPN_INTERFACE" >/dev/null 2>&1; then
+                  ip link delete dev "$VPN_INTERFACE"
+                fi
+                ip -4 rule flush table 51820
+                ip -6 rule flush table 51820
+                exec /gluetun-entrypoint
             restartPolicy: Always
             env:
               VPN_TYPE: wireguard
@@ -53,13 +64,6 @@ spec:
             envFrom:
               - secretRef:
                   name: qbittorrent-secret
-            lifecycle:
-              postStart:
-                exec:
-                  command:
-                    - "/bin/sh"
-                    - "-c"
-                    - "(ip rule del table 51820; ip -6 rule del table 51820) || true"
             probes:
               liveness: &probe
                 enabled: true
