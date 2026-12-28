@@ -9,6 +9,7 @@ resources:
   # modelpool.yaml, its backend in modelrouter.yaml, its llm-gateway model and
   # its Atuin AI model.
   # - ./qwen3-8-27b-mtp.yaml
+  - ./nemochonk-nano-95b.yaml
   - ./qwen3-8-flash-next.yaml
   - ./qwen3-embedding-0-6b.yaml
   - ./qwen3-reranker-0-6b.yaml

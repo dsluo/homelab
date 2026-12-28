@@ -4,20 +4,22 @@ kind: ModelPool
 metadata:
   name: talos1-gpu
 spec:
-  # Informational: members declare their own resource claims. Flash-next takes
-  # both R9700s, so it and the 27B cannot be resident at once.
+  # Informational: members declare their own resource claims. NemoChonk
+  # and flash-next each take both R9700s, so only one member is resident.
   gpu: 2
-  # Hands the cards back to flash-next once the 27B goes idle.
+  # Hands the cards back to NemoChonk once flash-next goes idle.
   swapPolicy: reclaim
-  # Long enough to cover a pause in a 27B session; each reclaim cold-reads
-  # 114 GiB to bring flash-next back.
+  # Long enough to cover a pause in a flash-next session; each reclaim
+  # cold-reads 55 GiB to bring NemoChonk back.
   reclaimAfter: 30m
   # Caps how long the router holds a request while the incumbent drains and the
   # target cold-loads; past it the client gets 503 + Retry-After. Flash-next's
   # 114 GiB load is the long direction.
   swapBudget: 900s
-  default: qwen3-8-flash-next
+  default: nemochonk-nano-95b
   members:
+    - inferenceServiceRef:
+        name: nemochonk-nano-95b
     - inferenceServiceRef:
         name: qwen3-8-flash-next
     # Disabled with the 27B (./kustomization.yaml).
