@@ -33,7 +33,9 @@ upgrade-talos:
 upgrade-k8s version:
     talosctl upgrade-k8s --to {{ version }}
 
-# topf's own --full default is true, so this recipe pins it to preserve.
+# Without --system-labels-to-wipe, topf wipes the whole system disk, openebs-zpool included.
+# Inherited TOPF_* wipe settings are cleared so they can't change what gets wiped.
+# just passes `force=true` through literally, so match it with or without the prefix.
 # Reset nodes and reboot; pass force=true to wipe the whole disk.
 reset force="false":
-    topf reset --full={{ if force == "false" { "false" } else { "true" } }} --graceful=false
+    env -u TOPF_WIPE_MODE -u TOPF_SYSTEM_LABELS_TO_WIPE -u TOPF_USER_DISKS_TO_WIPE topf reset {{ if force =~ '^(force=)?true$' { "" } else { "--system-labels-to-wipe=STATE,EPHEMERAL" } }} --graceful=false --reboot=true
