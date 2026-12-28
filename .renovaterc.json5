@@ -78,6 +78,18 @@
   ],
   packageRules: [
     {
+      description: "mise's aqua tools resolve to github-tags, but these repos prefix their release tags; kubectl's plain v0.x tags are its Go module",
+      matchManagers: [
+        "mise"
+      ],
+      matchPackageNames: [
+        "jqlang/jq",
+        "kubernetes-sigs/kustomize",
+        "kubernetes/kubectl"
+      ],
+      extractVersion: "^(?:jq-|kustomize/v|kubernetes-)(?<version>.+)$",
+    },
+    {
       description: "Keep Frigate's model exporter on Python 3.11 for onnx-simplifier wheels",
       matchDatasources: [
         'docker',
