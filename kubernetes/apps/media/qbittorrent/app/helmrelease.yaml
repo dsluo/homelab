@@ -12,6 +12,14 @@ spec:
   values:
     # mostly yoinked from @m00nwatcher/homelab-cluster
     defaultPodOptions:
+      # Cluster DNS would forward public lookups outside the VPN.
+      dnsPolicy: None
+      dnsConfig:
+        nameservers: [127.0.0.2]
+        searches: [media.svc.cluster.local, svc.cluster.local, cluster.local]
+        options:
+          - name: ndots
+            value: "5"
       securityContext:
         fsGroup: 5001
         fsGroupChangePolicy: OnRootMismatch
@@ -56,7 +64,8 @@ spec:
               PORT_FORWARD_ONLY: "on"
               VPN_PORT_FORWARDING: "on"
               BLOCK_MALICIOUS: "off" # https://github.com/qdm12/gluetun/issues/2054
-              DOT: "off"
+              DNS_SERVER: "off"
+              DNS_KEEP_NAMESERVER: "on"
               DNS_ADDRESS: 127.0.0.2
               FIREWALL_INPUT_PORTS: "8080,9999" # webui, healthcheck
               HEALTH_SERVER_ADDRESS: ":9999"
