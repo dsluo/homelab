@@ -99,7 +99,7 @@ spec:
               PAPERLESS_AI_ENABLED: "true"
               PAPERLESS_AI_LLM_BACKEND: openai-like
               PAPERLESS_AI_LLM_ENDPOINT: &llmGateway http://llm-gateway.ai.svc.cluster.local/v1
-              PAPERLESS_AI_LLM_MODEL: llmkube/Qwen/Qwen3.8-Flash-Next
+              PAPERLESS_AI_LLM_MODEL: llmkube/mistralai/NemoChonk-Nano-95B
               PAPERLESS_AI_LLM_API_KEY:
                 valueFrom:
                   secretKeyRef:

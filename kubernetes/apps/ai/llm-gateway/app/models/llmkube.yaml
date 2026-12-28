@@ -16,6 +16,29 @@
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel
 metadata:
+  name: llmkube-nemochonk-nano-95b
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: llm-gateway
+      sectionName: http
+  match:
+    model: llmkube/mistralai/NemoChonk-Nano-95B
+  provider: Custom
+  baseURL: http://inference-router-proxy.ai.svc.cluster.local:8080/v1
+  custom:
+    providerOverride: llmkube
+    formats:
+      - type: Completions
+  policies:
+    transformations:
+      - field: model
+        expression: 'llmRequest.model.stripPrefix("llmkube/mistralai/NemoChonk-Nano-95B") + "nemochonk-nano-95b"'
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
   name: llmkube-qwen3-8-flash-next
 spec:
   parentRefs:

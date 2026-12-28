@@ -224,6 +224,31 @@ data:
                 "context": 262144
               }
             },
+            "nemochonk-nano-95b": {
+              "limits": {
+                "context": 262144
+              },
+              "modalities": {
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "output": [
+                  "text"
+                ]
+              },
+              "capabilities": {
+                "reasoning": true,
+                "toolCall": true
+              },
+              "reasoning": {
+                "effort": [
+                  "low",
+                  "high",
+                  "max"
+                ]
+              }
+            },
             "qwen3-8-flash-next": {
               "limits": {
                 "context": 262144

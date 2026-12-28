@@ -30,7 +30,7 @@ spec:
       KOPIUR_CAPACITY: 10Gi
       KOPIUR_UID: "65534"
       KOPIUR_GID: "65534"
-      LLM_KEY_MODELS: '"llmkube/Qwen/Qwen3.8-Flash-Next"'
+      LLM_KEY_MODELS: '"llmkube/mistralai/NemoChonk-Nano-95B"'
     substituteFrom:
       - name: cluster-global-config
         kind: ConfigMap

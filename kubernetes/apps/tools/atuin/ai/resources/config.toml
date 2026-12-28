@@ -2,13 +2,19 @@ port = 8080
 
 endpoint = "http://llm-gateway.ai.svc.cluster.local/v1"
 
-default_model = "qwen3.8-flash-next"
+default_model = "nemochonk-nano"
 
 [api_key]
 env = "OPENAI_API_KEY"
 
 [request.body]
 stream_options = { include_usage = true }
+
+[[models]]
+alias = "nemochonk-nano"
+name = "NemoChonk Nano"
+description = "Local via llmkube"
+model = "llmkube/mistralai/NemoChonk-Nano-95B"
 
 [[models]]
 alias = "qwen3.8-flash-next"

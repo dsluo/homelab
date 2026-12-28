@@ -89,7 +89,7 @@ genai:
     # No api_key: the OpenAI client reads OPENAI_API_KEY itself, so a
     # missing key disables GenAI. A {FRIGATE_*} placeholder for an unset
     # var would fail the whole config load instead.
-    model: llmkube/Qwen/Qwen3.8-Flash-Next
+    model: llmkube/mistralai/NemoChonk-Nano-95B
     # embeddings stays with the bundled Jina model: only the llamacpp
     # provider can embed images.
     roles:

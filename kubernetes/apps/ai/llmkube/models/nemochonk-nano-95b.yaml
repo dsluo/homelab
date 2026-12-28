@@ -1,0 +1,114 @@
+---
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: Model
+metadata:
+  name: nemochonk-nano-95b
+spec:
+  # Radiance's own container (int8 trunk, native MXFP4 experts, MTP), 55 GiB.
+  # Pinned to an HF commit so a re-upload cannot drift from the image version.
+  source: https://huggingface.co/StillDeadcode/mistral-5-nano-iq8r-rtn/resolve/a306a8d7d421d3bf1e27083e0341843e9950e331/mistral-5-nano-iq8r-rtn.rad
+  sourceSecretRef:
+    name: llmkube-hf-secret
+  format: custom
+  quantization: IQ8R
+  hardware:
+    accelerator: rocm
+    gpu:
+      enabled: true
+      count: 2
+      vendor: amd
+      runtime: rocm
+      resourceClaims:
+        - name: gpu
+          resourceClaimTemplateName: r9700-x2
+---
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: InferenceService
+metadata:
+  name: nemochonk-nano-95b
+spec:
+  modelRef: nemochonk-nano-95b
+  runtime: radiance
+  image: docker.io/stilldeadcode/radiance:2.13.0@sha256:0e00ca2f8243da7e35f79df0eb0a57f76e0d1370034456f96bfada9d5ca0c328
+  priorityClassName: gpu-preemptible
+  # No replicas: the ModelPool owns them, and a value here makes Flux fight it.
+
+  # LLMKube adds server.host/port and this model's staged path.
+  radianceConfig:
+    config: |
+      memory:
+        gpu-headroom-mib: 160
+      models:
+        nemochonk-nano-95b:
+          tp: 2
+          tp-wire: exact
+          max-num-seqs: 8
+          max-model-len: 262144
+          placement: expert_tiered
+          # A total split across the ranks (3 GiB a card), locked RAM the
+          # kernel cannot reclaim.
+          host-pool-mib: 6144
+          embedding-placement: ram
+          vision-tower-placement: ram
+          kv-cache-dtype: fp8
+          max-num-batched-tokens: 4096
+          prefill-span: 4
+          prefill-span-min: 0
+          prefill-span-pass: step
+          prefill-span-first: "on"
+          prefill-tail-snapshot: "off"
+          checkpoint-dtype: bf16
+          prefix-cache-mib: 8192
+          num-speculative-tokens: 7
+          draft-coupling: "on"
+          draft-verify: traversal
+          draft-window: fixed
+          draft-depth: adaptive
+          draft-depth-stop: 0.90
+          draft-depth-lag: 1
+          draft-depth-load: "on"
+          draft-depth-load-from: 4
+          draft-hybrid: "on"
+          temp: 1.0
+          top-p: 1.0
+          min-p: 0.005
+          # OpenAI's levels to the model's. Its template rejects any level but
+          # low, high and max, and it cannot turn thinking off.
+          reasoning-effort-map:
+            none: low
+            minimal: low
+            low: low
+            medium: high
+            high: high
+            xhigh: max
+
+  # RuntimeDefault refuses ROCm's NUMA calls. The profile is a talos1
+  # machine-config file (talos/patches/node/talos1/).
+  # An explicit podSecurityContext replaces the operator's, so restate its cache group.
+  podSecurityContext:
+    fsGroup: 102
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: Localhost
+      localhostProfile: profiles/radiance.json
+  # Container-level so the cache-prep init still runs as root.
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    allowPrivilegeEscalation: false
+
+  resources:
+    cpu: "8"
+    # Flash-next's sizing: the two are never resident together. Pinned memory
+    # counts against the limit and is never reclaimed.
+    memory: 40Gi
+    memoryLimit: 48Gi
+    gpu: 2
+
+  startupTimeout: 30m
+
+  endpoint:
+    port: 8080
+    path: /v1/chat/completions
+    type: ClusterIP
