@@ -7,6 +7,7 @@ spec:
   # Radiance's own container (int8 trunk, native MXFP4 experts, MTP), 55 GiB.
   # Pinned to an HF commit so a re-upload cannot drift from the image version.
   source: https://huggingface.co/StillDeadcode/mistral-5-nano-iq8r-rtn/resolve/a306a8d7d421d3bf1e27083e0341843e9950e331/mistral-5-nano-iq8r-rtn.rad
+  sha256: be890654dc21d9ca4970650c10ec5e19ca51053cc3f8bfa77937a3f72ff30073
   sourceSecretRef:
     name: llmkube-hf-secret
   format: custom

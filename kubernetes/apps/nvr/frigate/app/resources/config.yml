@@ -90,6 +90,9 @@ genai:
     # missing key disables GenAI. A {FRIGATE_*} placeholder for an unset
     # var would fail the whole config load instead.
     model: llmkube/mistralai/NemoChonk-Nano-95B
+    # Past the ModelPool's 900s swapBudget; Frigate's default is 120s.
+    runtime_options:
+      timeout: 1200
     # embeddings stays with the bundled Jina model: only the llamacpp
     # provider can embed images.
     roles:
