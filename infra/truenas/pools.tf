@@ -26,6 +26,9 @@ resource "truenas_pool" "warm" {
   name     = "warm"
   autotrim = false
 
+  # Also has a special (metadata) mirror, S46YNA0N201300 + S46YNA0M906522, which
+  # the provider can't express. Losing it loses the pool. A pool recreated from
+  # this file would lack it.
   topology = {
     data = [
       { type = "MIRROR", disks = ["9LK4MU2G", "9LK50PPG"] },
