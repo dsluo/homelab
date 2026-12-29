@@ -2,3 +2,7 @@
 apiVersion: v1alpha1
 kind: KernelModuleConfig
 name: zfs
+parameters:
+  # 8 GiB. The default lets the ARC take nearly all RAM, and it does not count as
+  # available memory, so Radiance refuses to start after a large model download.
+  - zfs_arc_max=8589934592
