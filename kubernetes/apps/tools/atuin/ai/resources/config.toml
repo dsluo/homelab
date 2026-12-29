@@ -22,6 +22,18 @@ name = "Qwen3.8 Flash Next"
 description = "Local via llmkube"
 model = "llmkube/Qwen/Qwen3.8-Flash-Next"
 
+[[models]]
+alias = "qwen4-35b"
+name = "Qwen4 35B"
+description = "Local via llmkube"
+model = "llmkube/Qwen/Qwen4-35B-A3B"
+
+[[models]]
+alias = "muse-glimmer-1.5"
+name = "Muse Glimmer 1.5"
+description = "Local via llmkube"
+model = "llmkube/meta-models/Muse-Glimmer-1.5-30B"
+
 # Disabled with llmkube's qwen3-8-27b-mtp.
 # [[models]]
 # alias = "qwen3.8-27b"

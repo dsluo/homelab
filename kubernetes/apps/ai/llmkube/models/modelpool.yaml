@@ -5,11 +5,12 @@ metadata:
   name: talos1-gpu
 spec:
   # Informational: members declare their own resource claims. NemoChonk
-  # and flash-next each take both R9700s, so only one member is resident.
+  # and flash-next each take both R9700s, so each is resident alone; the
+  # qwen4-glimmer pair takes one card each and is resident together.
   gpu: 2
-  # Hands the cards back to NemoChonk once flash-next goes idle.
+  # Hands the cards back to NemoChonk once another member goes idle.
   swapPolicy: reclaim
-  # Long enough to cover a pause in a flash-next session; each reclaim
+  # Long enough to cover a pause in a session; each reclaim
   # cold-reads 55 GiB to bring NemoChonk back.
   reclaimAfter: 30m
   # Caps how long the router holds a request while the incumbent drains and the
@@ -22,6 +23,13 @@ spec:
         name: nemochonk-nano-95b
     - inferenceServiceRef:
         name: qwen3-8-flash-next
+    # A request for either loads both, and both must be idle to unload.
+    - inferenceServiceRef:
+        name: qwen4-35b-a3b
+      group: qwen4-glimmer
+    - inferenceServiceRef:
+        name: muse-glimmer-1-5-30b
+      group: qwen4-glimmer
     # Disabled with the 27B (./kustomization.yaml).
     # - inferenceServiceRef:
     #     name: qwen3-8-27b-mtp
