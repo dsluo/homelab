@@ -11,6 +11,9 @@ spec:
   sha256: fe2d6b64d9e2b06b4087ed3e9754b8563d23d7c5d4281883551803df02daad44
   sourceSecretRef:
     name: llmkube-hf-secret
+  # The cache volume is node-local and binds where the prefetch runs.
+  prefetchNodeSelector:
+    kubernetes.io/hostname: talos1
   format: custom
   quantization: IQ6R-V4
   hardware:
@@ -34,6 +37,11 @@ spec:
   image: docker.io/stilldeadcode/radiance:2.13.0@sha256:0e00ca2f8243da7e35f79df0eb0a57f76e0d1370034456f96bfada9d5ca0c328
   priorityClassName: gpu-preemptible
   # No replicas: the ModelPool owns them, and a value here makes Flux fight it.
+
+  # Downloads the weights at deploy time. Inside a swap, the pair's 69 GiB
+  # outlasts the pool's swapBudget, which scales the pods back down.
+  modelCache:
+    prefetch: true
 
   # LLMKube adds server.host/port and this model's staged path.
   radianceConfig:

@@ -8,7 +8,8 @@ spec:
   # and flash-next each take both R9700s, so each is resident alone; the
   # qwen4-glimmer pair takes one card each and is resident together.
   gpu: 2
-  # Hands the cards back to NemoChonk once another member goes idle.
+  # Hands the cards back to NemoChonk once the resident model, or every
+  # member of the resident group, has been idle for reclaimAfter.
   swapPolicy: reclaim
   # Long enough to cover a pause in a session; each reclaim
   # cold-reads 55 GiB to bring NemoChonk back.
