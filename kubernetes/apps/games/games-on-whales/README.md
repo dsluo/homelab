@@ -44,8 +44,9 @@ scope (see the fork's `examples/steam.yaml` to add later).
 
 ## GPU sharing with llmkube (PriorityClass preemption)
 
-llmkube's default GPU model, `nemochonk-nano-95b`, and its alternate,
-`qwen3-8-flash-next`, take turns on talos1's R9700s through DRA
+llmkube's default GPU model, `nemochonk-nano-95b`, and its alternates
+(`qwen3-8-flash-next`, and `qwen4-35b-a3b` with `muse-glimmer-1-5-30b`) take
+turns on talos1's R9700s through DRA
 ResourceClaimTemplates and request no `nvidia.com/gpu`, so they never contend with
 sessions (`qwen3-8-27b-mtp` does the same when it is enabled). Any llmkube model that runs on talos1's NVIDIA GPUs (today
 none) should be pinned to a negative PriorityClass

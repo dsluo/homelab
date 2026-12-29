@@ -1,0 +1,105 @@
+---
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: Model
+metadata:
+  name: qwen4-35b-a3b
+spec:
+  # Radiance's own container with a DFlash2 drafter, 44 GiB, 19 GiB of it the
+  # n-gram table that stays on disk. The largest quant its author calls
+  # comfortable on one 32 GB card. Pinned to an HF commit.
+  source: https://huggingface.co/StillDeadcode/qwen4-35b-a3b-iqr-v4/resolve/55a158458c48806f745b01dc5112ec418991bf88/qwen4-35b-a3b-iq5r-v4-df2-1215.rad
+  sha256: d48a182a1ac7d37fa9f31e5588839794c742d21daead681effb4d3267cc5e094
+  sourceSecretRef:
+    name: llmkube-hf-secret
+  # The cache volume is node-local and binds where the prefetch runs.
+  prefetchNodeSelector:
+    kubernetes.io/hostname: talos1
+  format: custom
+  quantization: IQ5R-V4
+  hardware:
+    accelerator: rocm
+    gpu:
+      enabled: true
+      count: 1
+      vendor: amd
+      runtime: rocm
+      resourceClaims:
+        - name: gpu
+          resourceClaimTemplateName: r9700
+---
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: InferenceService
+metadata:
+  name: qwen4-35b-a3b
+spec:
+  modelRef: qwen4-35b-a3b
+  runtime: radiance
+  image: docker.io/stilldeadcode/radiance:2.13.0@sha256:0e00ca2f8243da7e35f79df0eb0a57f76e0d1370034456f96bfada9d5ca0c328
+  priorityClassName: gpu-preemptible
+  # No replicas: the ModelPool owns them, and a value here makes Flux fight it.
+
+  # Downloads the weights at deploy time. Inside a swap, the pair's 69 GiB
+  # outlasts the pool's swapBudget, which scales the pods back down.
+  modelCache:
+    prefetch: true
+
+  # LLMKube adds server.host/port and this model's staged path.
+  radianceConfig:
+    config: |
+      memory:
+        gpu-headroom-mib: 160
+      models:
+        qwen4-35b-a3b:
+          tp: 1
+          max-num-seqs: 8
+          max-model-len: 262144
+          kv-cache-dtype: i8
+          ngram-placement: disk
+          embedding-placement: ram
+          vision-tower-placement: ram
+          max-num-batched-tokens: 4096
+          prefix-cache-mib: 6144
+          # "auto" may pin an eighth of host RAM, and Glimmer is resident too.
+          checkpoint-slots: 32
+          num-speculative-tokens: 3
+          draft-window: fixed
+          temp: 1.0
+          top-p: 0.95
+          top-k: 20
+          # OpenAI's levels to the model's.
+          reasoning-effort-map:
+            minimal: low
+            medium: high
+            max: xhigh
+  # RuntimeDefault refuses io_uring (the n-gram reads) and ROCm's NUMA calls.
+  # The profile is a talos1 machine-config file (talos/patches/node/talos1/).
+  # An explicit podSecurityContext replaces the operator's, so restate its cache group.
+  podSecurityContext:
+    fsGroup: 102
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: Localhost
+      localhostProfile: profiles/radiance.json
+  # io_uring rings count against an 8 MiB RLIMIT_MEMLOCK per UID, so this UID
+  # must differ from muse-glimmer-1-5-30b's, which runs beside it.
+  # Container-level so the cache-prep init still runs as root.
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    allowPrivilegeEscalation: false
+
+  resources:
+    cpu: "4"
+    # Half of the 40Gi/48Gi the two-card models use: talos1 has no room for
+    # more, and muse-glimmer-1-5-30b takes the other half.
+    memory: 20Gi
+    memoryLimit: 24Gi
+    gpu: 1
+
+  startupTimeout: 30m
+
+  endpoint:
+    port: 8080
+    path: /v1/chat/completions
+    type: ClusterIP
