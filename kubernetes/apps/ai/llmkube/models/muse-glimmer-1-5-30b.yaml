@@ -4,15 +4,15 @@ kind: Model
 metadata:
   name: muse-glimmer-1-5-30b
 spec:
-  # Community Radiance container (7-bit trunk, BF16 attention output, DFlash2
-  # drafter), 29.6 GiB; Radiance's author has only published Glimmer 1.0.
-  # Pinned to an HF commit.
-  source: https://huggingface.co/hobeee/Muse-Glimmer-1.5-30B-Radiance-IQR-V4/resolve/d3090529d92f78f37d7f1e231ac231354f4f3cb9/muse15-iq7r-obf16.rad
-  sha256: 80f2da96655304bf1937da3b0644dbf8934267c0f61af8676039774268023e67
+  # Community Radiance container (6-bit trunk, DFlash2 drafter), 25.2 GiB;
+  # Radiance's author has only published Glimmer 1.0. The same repo's 7-bit
+  # build leaves about half the KV cache. Pinned to an HF commit.
+  source: https://huggingface.co/hobeee/Muse-Glimmer-1.5-30B-Radiance-IQR-V4/resolve/d3090529d92f78f37d7f1e231ac231354f4f3cb9/muse15-iq6r-base.rad
+  sha256: fe2d6b64d9e2b06b4087ed3e9754b8563d23d7c5d4281883551803df02daad44
   sourceSecretRef:
     name: llmkube-hf-secret
   format: custom
-  quantization: IQ7R-V4
+  quantization: IQ6R-V4
   hardware:
     accelerator: rocm
     gpu:
@@ -45,16 +45,14 @@ spec:
           tp: 1
           max-num-seqs: 4
           max-model-len: 262144
-          # 8-bit, not the container author's bf16: the weights leave the cache
-          # only a few GiB of the card.
-          kv-cache-dtype: i8
+          kv-cache-dtype: bf16
           embedding-placement: ram
           vision-tower-placement: ram
           max-num-batched-tokens: 2048
           prefix-cache-mib: 6144
           # "auto" may pin an eighth of host RAM, and Qwen4 is resident too.
           checkpoint-slots: 32
-          # The block drafter accepts only 7 or 15.
+          # The block drafter accepts only 1, 3, 7 or 15.
           num-speculative-tokens: 15
           draft-window: adaptive
           draft-coupling: "on"
