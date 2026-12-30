@@ -67,7 +67,7 @@ spec:
         - k8sService:
             serviceName: pocket-id
             namespace: security
-        # SearXNG, for Hermes' web_search backend (SEARXNG_URL).
+        # SearXNG, an alternative web search_backend (SEARXNG_URL).
         - k8sService:
             serviceName: searxng
             namespace: ai

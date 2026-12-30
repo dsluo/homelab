@@ -45,7 +45,11 @@ for what actually changed.
   the *public* internet (private / link-local CIDRs excluded). kube-apiserver,
   the rest of the LAN, and every other namespace/service are unreachable — the
   models, memini, and the MCP servers included. Models the agent
-  gets, it gets through the LLM gateway; web search goes through SearXNG.
+  gets, it gets through the LLM gateway; web search and page
+  extraction go to Keenable over the public internet. If Keenable fails, Hermes
+  can retry the same query or URL through Exa, Parallel, or Firecrawl
+  (`web.keyless_rescue`, on by default). SearXNG is reachable but not selected; to
+  use it, set `web.search_backend: searxng` in `app/resources/config.yaml`.
 
   Note the IdP is reached at its *Service*, not through the gateway that fronts
   it. That depends on the cluster-wide CoreDNS rewrite of
@@ -187,12 +191,18 @@ bootstrap seeds `config.yaml`, `.env`, and `SOUL.md` on first boot, and the
 Webapp comes up as soon as OIDC is satisfied. There is no `setup`
 initContainer.
 
-Provider API keys are therefore *not* in an ESO-managed Secret — they live in
+Model provider API keys are therefore *not* in an ESO-managed Secret (only the
+Keenable web search key is, as `hermes-secret`). They live in
 `/opt/data/.env` on the PVC, written once via the setup wizard:
 
 ```sh
 kubectl -n ai-sandbox exec -it deploy/hermes -- hermes setup
 ```
+
+The Keenable key comes from the `KEENABLE_API_KEY` field of the 1Password item
+`k8s-ai-sandbox-hermes-secret`. Without it, Hermes starts anyway and uses
+Keenable's keyless tier. A `KEENABLE_API_KEY` line in the PVC's `.env` overrides
+the 1Password value, so remove any stale one.
 
 The Webapp (Hermes Desktop in a browser) is at `https://hermes.${DOMAIN}/`,
 behind a Pocket-ID login.
@@ -239,7 +249,7 @@ is a rewrite rather than an image bump:
 | Config | `openclaw.json`, patched every boot by an initContainer | `config.yaml`, seeded by the image bootstrap |
 | Startup gate | initContainer blocking on interactive setup | none |
 | Auth | gateway token + Envoy OIDC forward-auth | native Pocket-ID OIDC |
-| Secret | `openclaw-secret` (ESO) | none — operator-issued OIDC creds + `.env` on the PVC |
+| Secret | `openclaw-secret` (ESO) | `hermes-secret` (ESO, Keenable key only), operator-issued OIDC creds + `.env` on the PVC |
 
 **This PR does not migrate data.** Upstream ships `hermes claw migrate`, which
 imports `~/.openclaw/` (SOUL, memory, skills, MCP servers, model/provider
@@ -321,4 +331,10 @@ Can't be verified from manifests:
 - [ ] Negative check: from inside the pod, kube-apiserver and a LAN host
       (e.g. 10.0.42.1) are **unreachable**; DNS still resolves; and
       `pocket-id.${DOMAIN}` IS reachable.
+- [ ] **Keyed Keenable works**: run `web_search` with a new query and
+      `web_extract` on a new public URL. Both must return content without tool
+      errors, and `/opt/data/logs` must show `Keenable search:` and
+      `Keenable extract:` for those calls, with no `Keenable keyless` or
+      `keyless rescue`. The log lines alone prove nothing: they are written
+      before the request is sent.
 - [ ] **`/dev/shm` is 1Gi** and browser tools work.

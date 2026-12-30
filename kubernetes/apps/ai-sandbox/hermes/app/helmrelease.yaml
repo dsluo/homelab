@@ -66,6 +66,11 @@ spec:
             args:
               - gateway
               - run
+            envFrom:
+              - secretRef:
+                  name: hermes-secret
+                  # KEENABLE_API_KEY; without it Hermes uses Keenable's keyless tier.
+                  optional: true
             env:
               TZ: "${TIMEZONE}"
               # Pocket-ID sign-in for the gateway's Webapp, which reads the old
