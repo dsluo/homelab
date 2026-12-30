@@ -59,9 +59,8 @@ spec:
               SILO_TRUSTED_PROXIES: 10.244.0.0/16
               SILO_METRICS_LISTEN: ":9091"
               SILO_HW_ACCEL: qsv
-              # The image ships pg_dump 18, which refuses our PG19 server, and a
-              # failed pre-migration backup blocks startup. CNPG's barman archive
-              # covers the database. Silo-Server/silo-server#7240.
+              # CNPG's barman archive covers the database. Silo's own backup also
+              # blocks startup when it fails, as its pg_dump 18 does on PG19.
               SILO_BACKUP_ENABLED: "false"
               # No route or service port for either.
               SILO_JELLYFIN_ENABLED: "false"
