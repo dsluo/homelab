@@ -38,15 +38,18 @@ for what actually changed.
   See [Authentication](#authentication).
 - **Pinned to `talos1`** (worker, has the gVisor extension); never the
   control-plane / GPU host `talos0`.
-- **Egress is default-deny** (`app/networkpolicy.yaml`): cluster DNS, two named
-  in-cluster services via Cilium `toServices` (`svc/llm-gateway`
+- **Egress is default-deny** (`app/networkpolicy.yaml`): cluster DNS, three named
+  in-cluster services via Cilium `toServices` (`svc/llm-gateway` and `svc/searxng`
   in `ai`, and `svc/pocket-id` in `security` for the Webapp's own OIDC —
   see below), and
   the *public* internet (private / link-local CIDRs excluded). kube-apiserver,
   the rest of the LAN, and every other namespace/service are unreachable — the
   models, memini, and the MCP servers included. Models the agent
   gets, it gets through the LLM gateway; web search and page
-  extraction go to Keenable over the public internet.
+  extraction go to Keenable over the public internet. If Keenable fails, Hermes
+  can retry the same query or URL through Exa, Parallel, or Firecrawl
+  (`web.keyless_rescue`, on by default). SearXNG is reachable but not selected; to
+  use it, set `web.search_backend: searxng` in `app/resources/config.yaml`.
 
   Note the IdP is reached at its *Service*, not through the gateway that fronts
   it. That depends on the cluster-wide CoreDNS rewrite of
@@ -196,6 +199,11 @@ Keenable web search key is, as `hermes-secret`). They live in
 kubectl -n ai-sandbox exec -it deploy/hermes -- hermes setup
 ```
 
+The Keenable key comes from the `KEENABLE_API_KEY` field of the 1Password item
+`k8s-ai-sandbox-hermes-secret`. Without it, Hermes starts anyway and uses
+Keenable's keyless tier. A `KEENABLE_API_KEY` line in the PVC's `.env` overrides
+the 1Password value, so remove any stale one.
+
 The Webapp (Hermes Desktop in a browser) is at `https://hermes.${DOMAIN}/`,
 behind a Pocket-ID login.
 
@@ -323,4 +331,8 @@ Can't be verified from manifests:
 - [ ] Negative check: from inside the pod, kube-apiserver and a LAN host
       (e.g. 10.0.42.1) are **unreachable**; DNS still resolves; and
       `pocket-id.${DOMAIN}` IS reachable.
+- [ ] **Keyed Keenable works**: have the agent run a new search and read a public
+      page, then check `/opt/data/logs` for `Keenable search:` and
+      `Keenable extract:`. `Keenable keyless` or `keyless rescue` means the key
+      wasn't used or was rejected, even though the tool call succeeded.
 - [ ] **`/dev/shm` is 1Gi** and browser tools work.

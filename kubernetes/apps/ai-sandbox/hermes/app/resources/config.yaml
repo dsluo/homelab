@@ -8,8 +8,8 @@ providers:
     base_url: http://llm-gateway.ai.svc.cluster.local/v1
     key_env: LLM_API_KEY
 web:
-  # Not SearXNG: when its engines block us it returns an empty success, which
-  # never triggers Hermes' failover to another backend.
+  # searxng also works for search_backend (it can't extract), but when its engines
+  # block us it returns an empty success, which never triggers Hermes' failover.
   search_backend: keenable
   extract_backend: keenable
 # Served by the gateway (the standalone dashboard is deprecated). Config-only, no

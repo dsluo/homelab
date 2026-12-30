@@ -66,6 +66,11 @@ spec:
             args:
               - gateway
               - run
+            envFrom:
+              - secretRef:
+                  name: hermes-secret
+                  # KEENABLE_API_KEY; without it Hermes uses Keenable's keyless tier.
+                  optional: true
             env:
               TZ: "${TIMEZONE}"
               # Pocket-ID sign-in for the gateway's Webapp, which reads the old
@@ -89,11 +94,8 @@ spec:
                   secretKeyRef:
                     name: hermes-llm-key
                     key: OPENAI_API_KEY
-              KEENABLE_API_KEY:
-                valueFrom:
-                  secretKeyRef:
-                    name: hermes-secret
-                    key: KEENABLE_API_KEY
+              # Fully qualified for the same ndots:1 reason as the llm-gateway base_url.
+              SEARXNG_URL: http://searxng.ai.svc.cluster.local:8080
               # Tells s6's preinit that / is read-only, so it accepts the
               # pre-mounted /run emptyDir as-is instead of trying to create a
               # tmpfs there (which needs CAP_SYS_ADMIN we don't have).
