@@ -28,6 +28,12 @@ ui:
     simple_style: auto
   results_on_new_tab: true
 
+engines:
+  # Off by default upstream. The default web engines (duckduckgo, brave, google cse)
+  # block this IP under agent traffic, which leaves searches empty.
+  - name: yahoo
+    disabled: false
+
 preferences:
   lock:
     - method
