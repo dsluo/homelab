@@ -38,14 +38,15 @@ for what actually changed.
   See [Authentication](#authentication).
 - **Pinned to `talos1`** (worker, has the gVisor extension); never the
   control-plane / GPU host `talos0`.
-- **Egress is default-deny** (`app/networkpolicy.yaml`): cluster DNS, three named
-  in-cluster services via Cilium `toServices` (`svc/llm-gateway` and `svc/searxng`
+- **Egress is default-deny** (`app/networkpolicy.yaml`): cluster DNS, two named
+  in-cluster services via Cilium `toServices` (`svc/llm-gateway`
   in `ai`, and `svc/pocket-id` in `security` for the Webapp's own OIDC —
   see below), and
   the *public* internet (private / link-local CIDRs excluded). kube-apiserver,
   the rest of the LAN, and every other namespace/service are unreachable — the
   models, memini, and the MCP servers included. Models the agent
-  gets, it gets through the LLM gateway; web search goes through SearXNG.
+  gets, it gets through the LLM gateway; web search and page
+  extraction go to Keenable over the public internet.
 
   Note the IdP is reached at its *Service*, not through the gateway that fronts
   it. That depends on the cluster-wide CoreDNS rewrite of
@@ -187,7 +188,8 @@ bootstrap seeds `config.yaml`, `.env`, and `SOUL.md` on first boot, and the
 Webapp comes up as soon as OIDC is satisfied. There is no `setup`
 initContainer.
 
-Provider API keys are therefore *not* in an ESO-managed Secret — they live in
+Model provider API keys are therefore *not* in an ESO-managed Secret (only the
+Keenable web search key is, as `hermes-secret`). They live in
 `/opt/data/.env` on the PVC, written once via the setup wizard:
 
 ```sh
@@ -239,7 +241,7 @@ is a rewrite rather than an image bump:
 | Config | `openclaw.json`, patched every boot by an initContainer | `config.yaml`, seeded by the image bootstrap |
 | Startup gate | initContainer blocking on interactive setup | none |
 | Auth | gateway token + Envoy OIDC forward-auth | native Pocket-ID OIDC |
-| Secret | `openclaw-secret` (ESO) | none — operator-issued OIDC creds + `.env` on the PVC |
+| Secret | `openclaw-secret` (ESO) | `hermes-secret` (ESO, Keenable key only), operator-issued OIDC creds + `.env` on the PVC |
 
 **This PR does not migrate data.** Upstream ships `hermes claw migrate`, which
 imports `~/.openclaw/` (SOUL, memory, skills, MCP servers, model/provider

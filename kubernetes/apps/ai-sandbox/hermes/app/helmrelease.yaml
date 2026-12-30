@@ -89,8 +89,11 @@ spec:
                   secretKeyRef:
                     name: hermes-llm-key
                     key: OPENAI_API_KEY
-              # Fully qualified for the same ndots:1 reason as the llm-gateway base_url.
-              SEARXNG_URL: http://searxng.ai.svc.cluster.local:8080
+              KEENABLE_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: hermes-secret
+                    key: KEENABLE_API_KEY
               # Tells s6's preinit that / is read-only, so it accepts the
               # pre-mounted /run emptyDir as-is instead of trying to create a
               # tmpfs there (which needs CAP_SYS_ADMIN we don't have).

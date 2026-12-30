@@ -8,9 +8,10 @@ providers:
     base_url: http://llm-gateway.ai.svc.cluster.local/v1
     key_env: LLM_API_KEY
 web:
-  # SearXNG is search-only; left to autodetect, it also wins web_extract and fails it.
-  search_backend: searxng
-  extract_backend: firecrawl
+  # Not SearXNG: when its engines block us it returns an empty success, which
+  # never triggers Hermes' failover to another backend.
+  search_backend: keenable
+  extract_backend: keenable
 # Served by the gateway (the standalone dashboard is deprecated). Config-only, no
 # env overrides, so the port is a Flux substitution shared with the HelmRelease.
 webapp:
