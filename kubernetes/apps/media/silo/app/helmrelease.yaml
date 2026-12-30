@@ -9,6 +9,8 @@ spec:
     kind: OCIRepository
     name: silo
   interval: 1h
+  # Outlasts the startup probe, so a long migration isn't rolled back midway.
+  timeout: 25m
   values:
     controllers:
       silo:
@@ -94,8 +96,10 @@ spec:
               requests:
                 cpu: 100m
                 memory: 512Mi
+                ephemeral-storage: 1Gi
               limits:
                 memory: 6Gi
+                ephemeral-storage: 22Gi
               claims:
                 - name: gpu
             securityContext:
@@ -174,9 +178,10 @@ spec:
             silo:
               - path: /mnt/media
                 readOnly: true
-      # Transcodes and prepared downloads.
+      # Transcodes and prepared downloads, on talos0's 93 GiB system disk.
       tmp:
         type: emptyDir
+        sizeLimit: 20Gi
         advancedMounts:
           silo:
             silo:

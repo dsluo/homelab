@@ -1,0 +1,61 @@
+---
+# Silo trusts X-Forwarded-For from the whole pod CIDR, so only the gateway may
+# reach it. Any ingress rule makes the endpoint default-deny.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: silo
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: silo
+      app.kubernetes.io/controller: silo
+  ingress:
+    # Kubelet probes; talos0 resolves to kube-apiserver, not host.
+    - fromEntities:
+        - host
+        - remote-node
+        - kube-apiserver
+        - health
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: network
+            gateway.envoyproxy.io/owning-gateway-namespace: network
+            gateway.envoyproxy.io/owning-gateway-name: envoy-internal
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: observability
+            app.kubernetes.io/name: vmagent
+      toPorts:
+        - ports:
+            - port: "9091"
+              protocol: TCP
+---
+# Valkey has no password.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: silo-valkey
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: silo
+      app.kubernetes.io/controller: valkey
+  ingress:
+    - fromEntities:
+        - host
+        - remote-node
+        - kube-apiserver
+        - health
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: silo
+            app.kubernetes.io/controller: silo
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
