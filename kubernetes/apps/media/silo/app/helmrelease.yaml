@@ -58,6 +58,7 @@ spec:
               SILO_TRUSTED_PROXIES: 10.244.0.0/16
               SILO_METRICS_LISTEN: ":9091"
               SILO_HW_ACCEL: qsv
+              SILO_DOWNLOAD_ARTIFACT_MAX_BYTES: "10737418240" # 10 GiB
               # CNPG's barman archive covers the database. Silo's own backup also
               # blocks startup when it fails, as its pg_dump 18 does on PG19.
               SILO_BACKUP_ENABLED: "false"
@@ -96,10 +97,8 @@ spec:
               requests:
                 cpu: 100m
                 memory: 512Mi
-                ephemeral-storage: 1Gi
               limits:
                 memory: 6Gi
-                ephemeral-storage: 22Gi
               claims:
                 - name: gpu
             securityContext:
@@ -178,10 +177,20 @@ spec:
             silo:
               - path: /mnt/media
                 readOnly: true
-      # Transcodes and prepared downloads, on talos0's 93 GiB system disk.
+      # Transcodes and prepared downloads. On ZFS because talos0's system disk
+      # can't spare 50Gi, and a full volume fails the write where an emptyDir
+      # over its limit evicts the pod.
       tmp:
-        type: emptyDir
-        sizeLimit: 20Gi
+        type: custom
+        volumeSpec:
+          ephemeral:
+            volumeClaimTemplate:
+              spec:
+                accessModes: [ReadWriteOnce]
+                storageClassName: openebs-zfspv
+                resources:
+                  requests:
+                    storage: 50Gi
         advancedMounts:
           silo:
             silo:
