@@ -1,0 +1,44 @@
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app silo
+spec:
+  dependsOn:
+    - name: external-secrets-config
+      namespace: external-secrets
+    - name: intel-gpu-resource-driver
+      namespace: kube-system
+    - name: kopiur-repository
+      namespace: kopiur-system
+    - name: pocket-id
+      namespace: security
+  interval: 1h
+  path: ./kubernetes/apps/media/silo/app
+  components:
+    - ../../../../components/database
+    - ../../../../components/oidc
+    - ../../../../components/kopiur
+  postBuild:
+    substitute:
+      APP: *app
+      APP_ICON_URL: "https://raw.githubusercontent.com/Silo-Server/silo-server/v0.24.0/web/public/web-app-icon-512.png"
+      # vector isn't a trusted extension, so silo's migrations can't create it
+      # themselves; first boot crash-loops until CNPG has.
+      DB_EXTENSIONS: '[{"name":"vector"}]'
+      OIDC_APP_NAME: Silo
+      OIDC_CALLBACK_PATH: /api/v2/auth/oauth/callback
+      OIDC_PKCE_ENABLED: "true"
+      KOPIUR_CAPACITY: 20Gi
+      KOPIUR_UID: "4013"
+      KOPIUR_GID: "4013"
+    substituteFrom:
+      - name: cluster-global-config
+        kind: ConfigMap
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: media
+  wait: false

@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Silo-Server/silo-server/main/contracts/plugins/provisioning/v1/schema.json
+apiVersion: 1
+plugins:
+  silo.auth.oidc:
+    version: "0.3.1"
+    config:
+      display_name:
+        value: Pocket ID
+      connection:
+        issuer_url: https://pocket-id.${DOMAIN}
+        client_id: silo
+        client_secret:
+          fromEnv: OIDC_CLIENT_SECRET
+        request_groups_scope: true
+      # No allowed_groups: pocket-id already limits the client to the groups in
+      # usergroup.yaml.
+      access:
+        admin_groups: silo-admins
+    auth_binding:
+      capability_id: oidc
+      enabled: true
+      auto_provision: true
+      callback: stable

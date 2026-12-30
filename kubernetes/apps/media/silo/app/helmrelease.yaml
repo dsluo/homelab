@@ -1,0 +1,197 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: silo
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: silo
+  interval: 1h
+  # Outlasts the startup probe, so a long migration isn't rolled back midway.
+  timeout: 25m
+  values:
+    controllers:
+      silo:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          resourceClaims:
+            - name: gpu
+              resourceClaimTemplateName: silo
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 4013
+            runAsGroup: 4013
+            fsGroup: 4013
+            fsGroupChangePolicy: OnRootMismatch
+            supplementalGroups: [5001]
+          terminationGracePeriodSeconds: 120
+        containers:
+          silo:
+            image:
+              repository: ghcr.io/home-operations/silo-server
+              tag: 0.24.0@sha256:090be81420a0de789a850516dc02b82a8158f859ec8ddfd4778f782ca81ff67a
+            env:
+              TZ: "${TIMEZONE}"
+              HOME: /tmp
+              PORT: &port 8080
+              DATABASE_URL:
+                valueFrom:
+                  secretKeyRef:
+                    name: silo-postgres-secret
+                    key: uri
+              REDIS_URL: redis://silo-valkey.media.svc.cluster.local:6379
+              SECRET_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: silo-secret
+                    key: SECRET_KEY
+              OIDC_CLIENT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: silo-oidc-credentials
+                    key: OIDC_CLIENT_SECRET
+              SILO_CONFIG_FILE: /deployment/deployment.yaml
+              SILO_PUBLIC_URL: "https://silo.${DOMAIN}"
+              SILO_TRUSTED_PROXIES: 10.244.0.0/16
+              SILO_METRICS_LISTEN: ":9091"
+              SILO_HW_ACCEL: qsv
+              SILO_DOWNLOAD_ARTIFACT_MAX_BYTES: "10737418240" # 10 GiB
+              # CNPG's barman archive covers the database. Silo's own backup also
+              # blocks startup when it fails, as its pg_dump 18 does on PG19.
+              SILO_BACKUP_ENABLED: "false"
+              # No route or service port for either.
+              SILO_JELLYFIN_ENABLED: "false"
+              SILO_AUDIOBOOKSHELF_ENABLED: "false"
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v1/health
+                    port: *port
+                  timeoutSeconds: 5
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v1/ready
+                    port: *port
+                  timeoutSeconds: 5
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v1/health
+                    port: *port
+                  # Migrations run before the listener starts; matches silo's own
+                  # 20-minute migration budget.
+                  failureThreshold: 120
+                  periodSeconds: 10
+            resources:
+              requests:
+                cpu: 100m
+                memory: 512Mi
+              limits:
+                memory: 6Gi
+              claims:
+                - name: gpu
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: [ALL] }
+
+      valkey:
+        containers:
+          valkey:
+            image:
+              repository: ghcr.io/valkey-io/valkey
+              tag: 9.2.2
+            resources:
+              requests:
+                cpu: 100m
+                memory: 64Mi
+              limits:
+                memory: 512Mi
+
+    service:
+      silo:
+        controller: silo
+        primary: true
+        ports:
+          http:
+            port: *port
+          metrics:
+            port: 9091
+      valkey:
+        controller: valkey
+        ports:
+          valkey:
+            port: 6379
+
+    serviceMonitor:
+      silo:
+        service:
+          identifier: silo
+        endpoints:
+          - port: metrics
+
+    route:
+      silo:
+        hostnames:
+          - "silo.${DOMAIN}"
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+        rules:
+          - backendRefs:
+              - identifier: silo
+                port: http
+
+    persistence:
+      data:
+        existingClaim: silo
+        advancedMounts:
+          silo:
+            silo:
+              - path: /config
+      deployment:
+        type: configMap
+        name: silo-config
+        advancedMounts:
+          silo:
+            silo:
+              - path: /deployment
+                readOnly: true
+      media:
+        type: nfs
+        path: /mnt/warm/media/media
+        server: storage-nfs.lan
+        advancedMounts:
+          silo:
+            silo:
+              - path: /mnt/media
+                readOnly: true
+      # Transcodes and prepared downloads. On ZFS because talos0's system disk
+      # can't spare 50Gi, and a full volume fails the write where an emptyDir
+      # over its limit evicts the pod.
+      tmp:
+        type: custom
+        volumeSpec:
+          ephemeral:
+            volumeClaimTemplate:
+              spec:
+                accessModes: [ReadWriteOnce]
+                storageClassName: openebs-zfspv
+                resources:
+                  requests:
+                    storage: 50Gi
+        advancedMounts:
+          silo:
+            silo:
+              - path: /tmp
