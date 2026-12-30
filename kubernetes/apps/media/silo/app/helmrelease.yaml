@@ -1,0 +1,187 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: silo
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: silo
+  interval: 1h
+  values:
+    controllers:
+      silo:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          resourceClaims:
+            - name: gpu
+              resourceClaimTemplateName: silo
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 4013
+            runAsGroup: 4013
+            fsGroup: 4013
+            fsGroupChangePolicy: OnRootMismatch
+            supplementalGroups: [5001]
+          terminationGracePeriodSeconds: 120
+        containers:
+          silo:
+            image:
+              repository: ghcr.io/silo-server/silo-server
+              tag: 0.24.0@sha256:e71b812e97f5cea227841afe4398e812b8e3a330486ce44e4ce0efcd67fc82d8
+            # Skips the image's s6 init, which needs root to start its bundled
+            # postgres and redis.
+            command: [silo]
+            env:
+              TZ: "${TIMEZONE}"
+              HOME: /tmp
+              PORT: &port 8080
+              DATABASE_URL:
+                valueFrom:
+                  secretKeyRef:
+                    name: silo-postgres-secret
+                    key: uri
+              REDIS_URL: redis://silo-valkey.media.svc.cluster.local:6379
+              SECRET_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: silo-secret
+                    key: SECRET_KEY
+              OIDC_CLIENT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: silo-oidc-credentials
+                    key: OIDC_CLIENT_SECRET
+              SILO_CONFIG_FILE: /config/deployment/deployment.yaml
+              SILO_PUBLIC_URL: "https://silo.${DOMAIN}"
+              SILO_TRUSTED_PROXIES: 10.244.0.0/16
+              SILO_METRICS_LISTEN: ":9091"
+              SILO_HW_ACCEL: qsv
+              # The image ships pg_dump 18, which refuses our PG19 server, and a
+              # failed pre-migration backup blocks startup. CNPG's barman archive
+              # covers the database. Silo-Server/silo-server#7240.
+              SILO_BACKUP_ENABLED: "false"
+              # No route or service port for either.
+              SILO_JELLYFIN_ENABLED: "false"
+              SILO_AUDIOBOOKSHELF_ENABLED: "false"
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v1/health
+                    port: *port
+                  timeoutSeconds: 5
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v1/ready
+                    port: *port
+                  timeoutSeconds: 5
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v1/health
+                    port: *port
+                  # Migrations run before the listener starts; matches silo's own
+                  # 20-minute migration budget.
+                  failureThreshold: 120
+                  periodSeconds: 10
+            resources:
+              requests:
+                cpu: 100m
+                memory: 512Mi
+              limits:
+                memory: 6Gi
+              claims:
+                - name: gpu
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: [ALL] }
+
+      valkey:
+        containers:
+          valkey:
+            image:
+              repository: ghcr.io/valkey-io/valkey
+              tag: 9.2.2
+            resources:
+              requests:
+                cpu: 100m
+                memory: 64Mi
+              limits:
+                memory: 512Mi
+
+    service:
+      silo:
+        controller: silo
+        primary: true
+        ports:
+          http:
+            port: *port
+          metrics:
+            port: 9091
+      valkey:
+        controller: valkey
+        ports:
+          valkey:
+            port: 6379
+
+    serviceMonitor:
+      silo:
+        service:
+          identifier: silo
+        endpoints:
+          - port: metrics
+
+    route:
+      silo:
+        hostnames:
+          - "silo.${DOMAIN}"
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+        rules:
+          - backendRefs:
+              - identifier: silo
+                port: http
+
+    persistence:
+      data:
+        existingClaim: silo
+        advancedMounts:
+          silo:
+            silo:
+              - path: /config/silo
+      deployment:
+        type: configMap
+        name: silo-config
+        advancedMounts:
+          silo:
+            silo:
+              - path: /config/deployment
+                readOnly: true
+      media:
+        type: nfs
+        path: /mnt/warm/media/media
+        server: storage-nfs.lan
+        advancedMounts:
+          silo:
+            silo:
+              - path: /mnt/media
+                readOnly: true
+      # Transcodes and prepared downloads.
+      tmp:
+        type: emptyDir
+        advancedMounts:
+          silo:
+            silo:
+              - path: /tmp
