@@ -331,8 +331,10 @@ Can't be verified from manifests:
 - [ ] Negative check: from inside the pod, kube-apiserver and a LAN host
       (e.g. 10.0.42.1) are **unreachable**; DNS still resolves; and
       `pocket-id.${DOMAIN}` IS reachable.
-- [ ] **Keyed Keenable works**: have the agent run a new search and read a public
-      page, then check `/opt/data/logs` for `Keenable search:` and
-      `Keenable extract:`. `Keenable keyless` or `keyless rescue` means the key
-      wasn't used or was rejected, even though the tool call succeeded.
+- [ ] **Keyed Keenable works**: run `web_search` with a new query and
+      `web_extract` on a new public URL. Both must return content without tool
+      errors, and `/opt/data/logs` must show `Keenable search:` and
+      `Keenable extract:` for those calls, with no `Keenable keyless` or
+      `keyless rescue`. The log lines alone prove nothing: they are written
+      before the request is sent.
 - [ ] **`/dev/shm` is 1Gi** and browser tools work.
