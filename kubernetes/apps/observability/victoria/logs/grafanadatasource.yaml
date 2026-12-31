@@ -12,6 +12,7 @@ spec:
     url: http://vlsingle-victoria-logs-single:9428
   plugins:
     - name: victoriametrics-logs-datasource
+      # renovate: datasource=github-releases depName=VictoriaMetrics/victorialogs-datasource
       version: 0.27.1
   instanceSelector:
     matchLabels:

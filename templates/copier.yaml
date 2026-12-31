@@ -59,10 +59,15 @@ oci_repo:
   default: oci://ghcr.io/bjw-s-labs/helm/app-template
   help: OCI Repo?
   when: "{{ not app_template }}"
+# Kept as a bare literal: Renovate's regex can't read a version out of a Jinja expression.
+app_template_version:
+  type: str
+  # renovate: datasource=docker depName=ghcr.io/bjw-s-labs/helm/app-template
+  default: 5.5.2
+  when: false
 version:
   type: str
-  # todo: update this with renovate
-  default: "{{ '4.6.2' if app_template }}"
+  default: "{{ app_template_version if app_template }}"
   help: OCI artifact version?
   when: "{{ not app_template }}"
 image:
