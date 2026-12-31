@@ -13,7 +13,7 @@ spec:
   plugins:
     - name: victoriametrics-logs-datasource
       # renovate: datasource=github-releases depName=VictoriaMetrics/victorialogs-datasource
-      version: 0.27.1
+      version: 0.36.1
   instanceSelector:
     matchLabels:
       dashboards: grafana
