@@ -27,7 +27,7 @@ Copier will prompt for answers, then render files into `kubernetes/apps/<namespa
 | `kopiur_gid` | str | `kopiur_uid` | App runtime gid (only when `kopiur=true`) |
 | `app_template` | bool | `true` | Use bjw-s app-template chart (vs. a standalone OCI chart) |
 | `oci_repo` | str | `oci://ghcr.io/bjw-s-labs/helm/app-template` | OCI repo URL (only when `app_template=false`) |
-| `version` | str | `4.6.2` | OCI artifact tag (only when `app_template=false`) |
+| `version` | str | `app_template_version` when `app_template=true` | OCI artifact tag (only prompted when `app_template=false`) |
 | `image` | str | — | Container image repository (only when `app_template=true`) |
 | `tag` | str | — | Container image tag (only when `app_template=true`) |
 | `hash` | str | — | Container image digest hash (only when `app_template=true`) |
