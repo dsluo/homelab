@@ -107,4 +107,4 @@ spec:
 
   emailNotifications:
     loginCodes: disabled
-    verificationMode: optional
+    verificationMode: required
