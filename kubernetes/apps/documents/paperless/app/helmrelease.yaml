@@ -69,6 +69,8 @@ spec:
                     name: paperless-secret
                     key: PAPERLESS_ADMIN_PASSWORD
 
+              # /admin/ and the API still take local passwords; /admin/ is the break-glass.
+              PAPERLESS_DISABLE_REGULAR_LOGIN: "true"
               PAPERLESS_APPS: "allauth.socialaccount.providers.openid_connect"
               PAPERLESS_SOCIALACCOUNT_PROVIDERS: >-
                 {

@@ -14,6 +14,9 @@ spec:
       check_for_updates: "false"
       check_for_plugin_updates: "false"
       feedback_links_enabled: "false"
+    auth:
+      # Form only: grafana-operator signs in with basic auth, so auth.basic stays on.
+      disable_login_form: "true"
     auth.anonymous:
       enabled: "true"
       org_name: "Main Org."
@@ -30,9 +33,10 @@ spec:
       email_attribute_path: "email:primary"
       use_pkce: "true"
       allow_sign_up: "true"
+      allow_assign_grafana_admin: "true"
       auto_login: "false"
       skip_org_role_sync: "false"
-      role_attribute_path: "contains(groups[*], 'grafana-admins') && 'Admin' || contains(groups[*], 'grafana-editors') && 'Editor' || 'Viewer'"
+      role_attribute_path: "contains(groups[*], 'grafana-admins') && 'GrafanaAdmin' || contains(groups[*], 'grafana-editors') && 'Editor' || 'Viewer'"
     date_formats:
       default_timezone: "${TIMEZONE}"
     log:
