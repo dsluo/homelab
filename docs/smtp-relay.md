@@ -20,8 +20,9 @@ gets the error and has to send again.
 
 ## Adding an app
 
-1. Allow the app's pods to reach port 2525 in
-   `kubernetes/apps/network/smtp-relay/app/ciliumnetworkpolicy.yaml`.
+1. Add `../../../../components/smtp` to `components` in the app's `ks.yaml`. It
+   lets the app's pods reach the relay. Set `SMTP_APP` under
+   `postBuild.substitute` if their `app.kubernetes.io/name` label isn't `APP`.
 2. Point the app at the address above and send as `<app>@noreply.${DOMAIN}`.
    The relay refuses every other sender domain.
 

@@ -25,6 +25,7 @@ spec:
     - name: pocket-id-operator
   components:
     - ../../../../components/database
+    - ../../../../components/smtp
   interval: 1h
   path: ./kubernetes/apps/security/pocket-id/instance
   postBuild:

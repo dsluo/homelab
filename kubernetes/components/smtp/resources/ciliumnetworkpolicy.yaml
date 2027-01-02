@@ -1,0 +1,19 @@
+---
+# Additive to the relay's own policy, which lets no app in.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: smtp-relay-${SMTP_NAMESPACE}-${SMTP_APP}
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: smtp-relay
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: ${SMTP_NAMESPACE}
+            app.kubernetes.io/name: ${SMTP_APP}
+      toPorts:
+        - ports:
+            - port: "2525"
+              protocol: TCP
