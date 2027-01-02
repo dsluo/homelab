@@ -159,6 +159,15 @@ subprocesses like `git`, `npm`, and skill CLIs). The install tree at
 `/opt/hermes` stays root-owned and immutable at runtime, so this is the only
 persistent path that has to be writable.
 
+**Ignore the "WAL-mode database is on a cross-VM filesystem" errors at boot.**
+Hermes matches only the filesystem's name, and gVisor calls its mounts `9p`. The
+volume is opened directly on the same host by one sandbox, so there is no VM
+boundary. Don't convert the databases to `journal_mode: delete` to silence them:
+after an unclean exit, Hermes only checks `state.db` for damage if the file is in
+WAL mode. A `state.db` created on this volume never is, because Hermes won't
+enable WAL on `9p`; check that one with `PRAGMA quick_check` while Hermes is
+stopped.
+
 Unlike openclaw, there is **no separate ephemeral cache mount** — see
 [Deferred follow-ups](#deferred-follow-ups).
 
@@ -295,12 +304,6 @@ Can't be verified from manifests:
       a real boot proves it. Note that relaxing `readOnlyRootFilesystem` alone
       would NOT have fixed it, and neither would running as root while keeping
       `capabilities: drop: [ALL]`.
-- [ ] **Watch for `docker_config_migrate.py failed` in the logs.** Upstream's
-      `stage2-hook.sh` is the one place in the boot path that calls
-      `s6-setuidgid` without a non-root skip, so as uid 10000 with all caps
-      dropped its `setgroups()` fails and Hermes' config-schema migration is
-      skipped with only a warning. Non-fatal, but it means an image bump can
-      silently leave `config.yaml` un-migrated. Worth an upstream issue.
 - [ ] Pod schedules on talos1 under RuntimeClass `gvisor` and passes readiness.
 - [ ] **Hermes runs cleanly under gVisor** — watch for syscall-compat issues;
       gVisor trades some compatibility/perf for isolation. Chromium (bundled for
