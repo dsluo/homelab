@@ -12,6 +12,8 @@ spec:
   components:
     - ../../../../components/database
     - ../../../../components/kopiur
+    # Its mail settings are entered in its UI: docs/smtp-relay.md
+    - ../../../../components/smtp
   interval: 1h
   path: ./kubernetes/apps/media/seerr/app
   postBuild:

@@ -12,7 +12,8 @@ spec:
   postBuild:
     substitute:
       SMTP_CONSUMER: ${APP}
-      # The sending pods' app.kubernetes.io/name, when it differs from ${APP}.
+      # The label that picks out the sending pods, and its value.
+      SMTP_LABEL: ${SMTP_LABEL:=app.kubernetes.io/name}
       SMTP_APP: ${SMTP_APP:=${APP}}
       SMTP_NAMESPACE: ${NAMESPACE}
   prune: true

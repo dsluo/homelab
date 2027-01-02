@@ -21,6 +21,7 @@ spec:
     - ../../../../components/database
     - ../../../../components/oidc
     - ../../../../components/kopiur
+    - ../../../../components/smtp
   postBuild:
     substitute:
       APP: *app
@@ -37,6 +38,8 @@ spec:
       KOPIUR_STAGING_STORAGECLASS: openebs-zfspv-bulk-immediate
       KOPIUR_UID: "4012"
       KOPIUR_GID: "4012"
+      # The name label also matches the helper pods.
+      SMTP_LABEL: app.kubernetes.io/controller
     substituteFrom:
       - name: cluster-global-config
         kind: ConfigMap
