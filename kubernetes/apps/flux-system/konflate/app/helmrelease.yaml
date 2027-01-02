@@ -11,6 +11,9 @@ spec:
   values:
     config:
       repo: github://dsluo/homelab
+      # Same entry point as `just test`. From the repo root, flate 0.8.2 loses
+      # track of chart sources and fails the check.
+      clusterPath: kubernetes/flux/cluster
       mcp: true
       verifyImages: true
       prComments: true
