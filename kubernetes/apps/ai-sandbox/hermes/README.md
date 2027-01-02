@@ -162,8 +162,11 @@ persistent path that has to be writable.
 **Ignore the "WAL-mode database is on a cross-VM filesystem" errors at boot.**
 Hermes matches only the filesystem's name, and gVisor calls its mounts `9p`. The
 volume is opened directly on the same host by one sandbox, so there is no VM
-boundary. Don't set `database.journal_mode: delete` to silence them: Hermes then
-skips its `state.db` integrity check after an unclean exit.
+boundary. Don't convert the databases to `journal_mode: delete` to silence them:
+after an unclean exit, Hermes only checks `state.db` for damage if the file is in
+WAL mode. A `state.db` created on this volume never is, because Hermes won't
+enable WAL on `9p`; check that one with `PRAGMA quick_check` while Hermes is
+stopped.
 
 Unlike openclaw, there is **no separate ephemeral cache mount** — see
 [Deferred follow-ups](#deferred-follow-ups).
