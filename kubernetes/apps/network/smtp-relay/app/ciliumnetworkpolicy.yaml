@@ -16,6 +16,10 @@ spec:
         - remote-node
         - kube-apiserver
         - health
+      toPorts:
+        - ports:
+            - port: "9749"
+              protocol: TCP
     - fromEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: security
@@ -23,12 +27,4 @@ spec:
       toPorts:
         - ports:
             - port: "2525"
-              protocol: TCP
-    - fromEndpoints:
-        - matchLabels:
-            io.kubernetes.pod.namespace: observability
-            app.kubernetes.io/name: vmagent
-      toPorts:
-        - ports:
-            - port: "9749"
               protocol: TCP

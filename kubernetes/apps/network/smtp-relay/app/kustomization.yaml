@@ -6,7 +6,6 @@ resources:
   - ./externalsecret.yaml
   - ./helmrelease.yaml
   - ./ocirepository.yaml
-  - ./vmservicescrape.yaml
 configMapGenerator:
   - name: smtp-relay-config
     files:

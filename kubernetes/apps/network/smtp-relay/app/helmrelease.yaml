@@ -24,11 +24,18 @@ spec:
             envFrom:
               - secretRef:
                   name: smtp-relay-secret
+            # The metrics port, so the network policy can keep nodes off SMTP.
             probes:
-              liveness:
+              liveness: &probes
                 enabled: true
-              readiness:
-                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: 9749
+                  periodSeconds: 10
+                  timeoutSeconds: 1
+                  failureThreshold: 3
+              readiness: *probes
             resources:
               requests:
                 cpu: 10m
@@ -42,6 +49,16 @@ spec:
                 drop:
                   - ALL
     defaultPodOptions:
+      affinity:
+        podAntiAffinity:
+          # pod-template-hash lets a rollout's surge pod share a node with the old ones.
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: *app
+              matchLabelKeys:
+                - pod-template-hash
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -51,10 +68,7 @@ spec:
       *app :
         ports:
           smtp:
-            primary: true
             port: 2525
-          metrics:
-            port: 9749
     persistence:
       config:
         type: configMap
@@ -63,6 +77,5 @@ spec:
           - path: /data/maddy.conf
             subPath: maddy.conf
             readOnly: true
-      # Holds the retry queue: mail still waiting is lost when the pod is replaced.
       cache:
         type: emptyDir
