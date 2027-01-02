@@ -7,10 +7,6 @@ providers:
     # `llm-gateway.ai` would be tried as a public domain first.
     base_url: http://llm-gateway.ai.svc.cluster.local/v1
     key_env: LLM_API_KEY
-database:
-  # gVisor serves the volume over 9p, where SQLite's WAL can corrupt. Existing WAL
-  # files are not converted by this; see README.md "Storage".
-  journal_mode: delete
 web:
   # searxng also works for search_backend (it can't extract), but when its engines
   # block us it returns an empty success, which never triggers Hermes' failover.

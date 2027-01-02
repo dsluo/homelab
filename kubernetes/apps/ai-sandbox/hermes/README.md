@@ -159,11 +159,11 @@ subprocesses like `git`, `npm`, and skill CLIs). The install tree at
 `/opt/hermes` stays root-owned and immutable at runtime, so this is the only
 persistent path that has to be writable.
 
-**SQLite runs in `journal_mode: delete`, not WAL.** gVisor serves the volume
-over 9p, where upstream warns that WAL can silently corrupt a database. Hermes
-never converts an existing WAL file, so after restoring a snapshot taken before
-the switch, stop Hermes and run `hermes sessions set-journal-mode delete`, then
-again with `--db <path>` for each of the other databases.
+**Ignore the "WAL-mode database is on a cross-VM filesystem" errors at boot.**
+Hermes matches only the filesystem's name, and gVisor calls its mounts `9p`. The
+volume is opened directly on the same host by one sandbox, so there is no VM
+boundary. Don't set `database.journal_mode: delete` to silence them: Hermes then
+skips its `state.db` integrity check after an unclean exit.
 
 Unlike openclaw, there is **no separate ephemeral cache mount** — see
 [Deferred follow-ups](#deferred-follow-ups).
