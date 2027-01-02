@@ -58,6 +58,11 @@ spec:
               SILO_TRUSTED_PROXIES: 10.244.0.0/16
               SILO_METRICS_LISTEN: ":9091"
               SILO_HW_ACCEL: qsv
+              SILO_SMTP_ENABLED: "true"
+              SILO_SMTP_HOST: ${SMTP_HOST}
+              SILO_SMTP_PORT: ${SMTP_PORT}
+              SILO_SMTP_SECURITY: ${SMTP_TLS_MODE}
+              SILO_SMTP_FROM_ADDRESS: ${APP}@${SMTP_DOMAIN}
               SILO_DOWNLOAD_ARTIFACT_MAX_BYTES: "10737418240" # 10 GiB
               # CNPG's barman archive covers the database. Silo's own backup also
               # blocks startup when it fails, as its pg_dump 18 does on PG19.

@@ -19,6 +19,7 @@ spec:
     - ../../../../components/database
     - ../../../../components/oidc
     - ../../../../components/kopiur
+    - ../../../../components/smtp
   postBuild:
     substitute:
       APP: *app
