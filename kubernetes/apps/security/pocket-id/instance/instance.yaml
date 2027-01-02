@@ -100,10 +100,10 @@ spec:
     hostnames: ["pocket-id.${DOMAIN}"]
 
   smtp:
-    host: smtp-relay.network.svc.cluster.local
-    port: 2525
-    tls: none
-    from: "pocketid@noreply.${DOMAIN}"
+    host: ${SMTP_HOST}
+    port: ${SMTP_PORT}
+    tls: ${SMTP_TLS_MODE}
+    from: "pocketid@${SMTP_DOMAIN}"
 
   emailNotifications:
     loginCodes: disabled

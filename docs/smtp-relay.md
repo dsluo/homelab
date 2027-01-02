@@ -20,10 +20,33 @@ gets the error and has to send again.
 
 ## Adding an app
 
-1. Allow the app's pods to reach port 2525 in
-   `kubernetes/apps/network/smtp-relay/app/ciliumnetworkpolicy.yaml`.
-2. Point the app at the address above and send as `<app>@noreply.${DOMAIN}`.
-   The relay refuses every other sender domain.
+1. Add `../../../../components/smtp` to `components` in the app's `ks.yaml`. It
+   lets the app's pods reach the relay. `APP` must be set under
+   `postBuild.substitute`. If the pods' `app.kubernetes.io/name` label is
+   something else, set `SMTP_APP` to that label too.
+2. Fill in the app's mail settings with these variables. They come from
+   `cluster-global-config`, which the app's `ks.yaml` must list under
+   `substituteFrom`.
+
+   | Variable | Value | Use |
+   |---|---|---|
+   | `${SMTP_HOST}` | the relay's address | host |
+   | `${SMTP_PORT}` | `2525` | port |
+   | `${SMTP_TLS}` | `false` | TLS, for apps that take true or false |
+   | `${SMTP_TLS_MODE}` | `none` | TLS, for apps that take a word |
+   | `${SMTP_DOMAIN}` | `noreply.${DOMAIN}` | sender, as `${APP}@${SMTP_DOMAIN}` |
+
+   Leave the username and password unset. The relay refuses every other sender
+   domain.
+3. If the app has its own egress policy, as hermes does, allow it to reach the
+   `smtp-relay` pods in `network` on port 2525.
+
+`${SMTP_PORT}` turns into a number and `${SMTP_TLS}` into a boolean even inside
+quotes. For a field that only accepts text, set `quote: '"'` under
+`postBuild.substitute` and write `${quote}${SMTP_PORT}${quote}`.
+
+The relay's listener, Service and network policies have the port written out, so
+change them along with `SMTP_PORT`.
 
 ## Changing the login
 

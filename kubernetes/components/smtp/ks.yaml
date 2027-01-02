@@ -1,0 +1,24 @@
+---
+# Rendered inside the consuming app's Kustomization, like components/database.
+# The policy has to sit next to the relay it opens, hence targetNamespace.
+# Setup and app settings: docs/smtp-relay.md
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: ${APP}-smtp
+spec:
+  interval: 1h
+  path: ./kubernetes/components/smtp/resources
+  postBuild:
+    substitute:
+      SMTP_CONSUMER: ${APP}
+      # The sending pods' app.kubernetes.io/name, when it differs from ${APP}.
+      SMTP_APP: ${SMTP_APP:=${APP}}
+      SMTP_NAMESPACE: ${NAMESPACE}
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: network
+  wait: true

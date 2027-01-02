@@ -1,6 +1,6 @@
 ---
-# The relay takes mail without a login, so only the senders listed here may
-# reach it. Add an entry for each new app.
+# The relay takes mail without a login, so no app may reach it by default.
+# components/smtp adds a policy for each app that sends mail.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -19,14 +19,6 @@ spec:
       toPorts:
         - ports:
             - port: "9749"
-              protocol: TCP
-    - fromEndpoints:
-        - matchLabels:
-            io.kubernetes.pod.namespace: security
-            app.kubernetes.io/name: pocket-id
-      toPorts:
-        - ports:
-            - port: "2525"
               protocol: TCP
   # Cilium always lets a node reach its own pods; only a deny rule overrides that.
   ingressDeny:
