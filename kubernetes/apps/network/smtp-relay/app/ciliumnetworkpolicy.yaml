@@ -1,0 +1,38 @@
+---
+# The relay takes mail without a login, so only the senders listed here may
+# reach it. Add an entry for each new app.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: smtp-relay
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: smtp-relay
+  ingress:
+    # Kubelet probes; talos0 resolves to kube-apiserver, not host.
+    - fromEntities:
+        - host
+        - remote-node
+        - kube-apiserver
+        - health
+      toPorts:
+        - ports:
+            - port: "9749"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: security
+            app.kubernetes.io/name: pocket-id
+      toPorts:
+        - ports:
+            - port: "2525"
+              protocol: TCP
+  # Cilium always lets a node reach its own pods; only a deny rule overrides that.
+  ingressDeny:
+    - fromEntities:
+        - host
+      toPorts:
+        - ports:
+            - port: "2525"
+              protocol: TCP
