@@ -17,3 +17,17 @@ replacements:
           name: cluster-global-config
         fieldPaths:
           - data.NAMESPACE
+  # Flux doesn't expand a variable inside another variable's value.
+  - source:
+      kind: ConfigMap
+      name: cluster-global-config
+      fieldPath: data.DOMAIN
+    targets:
+      - select:
+          kind: ConfigMap
+          name: cluster-global-config
+        fieldPaths:
+          - data.SMTP_DOMAIN
+        options:
+          delimiter: "."
+          index: 1

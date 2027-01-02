@@ -9,3 +9,11 @@ data:
   TIMEZONE: America/Detroit
   # Overwritten per namespace by the replacement in ./kustomization.yaml.
   NAMESPACE: ""
+  # Outgoing mail, without a login: docs/smtp-relay.md
+  SMTP_HOST: smtp-relay.network.svc.cluster.local
+  SMTP_PORT: "2525"
+  # One setting in two forms: some apps take a boolean, others a word.
+  SMTP_TLS: "false"
+  SMTP_TLS_MODE: none
+  # The part after the dot is replaced with DOMAIN in ./kustomization.yaml.
+  SMTP_DOMAIN: noreply.domain

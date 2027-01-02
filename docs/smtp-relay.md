@@ -23,8 +23,24 @@ gets the error and has to send again.
 1. Add `../../../../components/smtp` to `components` in the app's `ks.yaml`. It
    lets the app's pods reach the relay. Set `SMTP_APP` under
    `postBuild.substitute` if their `app.kubernetes.io/name` label isn't `APP`.
-2. Point the app at the address above and send as `<app>@noreply.${DOMAIN}`.
-   The relay refuses every other sender domain.
+2. Fill in the app's mail settings with these variables. They come from
+   `cluster-global-config`, which the app's `ks.yaml` must list under
+   `substituteFrom`.
+
+   | Variable | Value | Use |
+   |---|---|---|
+   | `${SMTP_HOST}` | the relay's address | host |
+   | `${SMTP_PORT}` | `2525` | port |
+   | `${SMTP_TLS}` | `false` | TLS, for apps that take true or false |
+   | `${SMTP_TLS_MODE}` | `none` | TLS, for apps that take a word |
+   | `${SMTP_DOMAIN}` | `noreply.${DOMAIN}` | sender, as `${APP}@${SMTP_DOMAIN}` |
+
+   Leave the username and password unset. The relay refuses every other sender
+   domain.
+
+`${SMTP_PORT}` turns into a number and `${SMTP_TLS}` into a boolean even inside
+quotes, so a field that only accepts text needs the value written out. The
+relay's own port and policies do that, so change them along with `SMTP_PORT`.
 
 ## Changing the login
 
