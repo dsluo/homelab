@@ -1,6 +1,6 @@
 ---
-# Silo trusts X-Forwarded-For from the whole pod CIDR, so only the gateway may
-# reach it. Any ingress rule makes the endpoint default-deny.
+# Silo trusts X-Forwarded-For from the whole pod CIDR, so only the gateways
+# may reach it. Any ingress rule makes the endpoint default-deny.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -21,7 +21,12 @@ spec:
         - matchLabels:
             io.kubernetes.pod.namespace: network
             gateway.envoyproxy.io/owning-gateway-namespace: network
-            gateway.envoyproxy.io/owning-gateway-name: envoy-internal
+          matchExpressions:
+            - key: gateway.envoyproxy.io/owning-gateway-name
+              operator: In
+              values:
+                - envoy-internal
+                - envoy-towonel
       toPorts:
         - ports:
             - port: "8080"
