@@ -11,6 +11,7 @@ spec:
   path: ./kubernetes/components/smtp/resources
   postBuild:
     substitute:
+      SMTP_CONSUMER: ${APP}
       # The sending pods' app.kubernetes.io/name, when it differs from ${APP}.
       SMTP_APP: ${SMTP_APP:=${APP}}
       SMTP_NAMESPACE: ${NAMESPACE}

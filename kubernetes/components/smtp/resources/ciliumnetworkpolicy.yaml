@@ -3,7 +3,8 @@
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: smtp-relay-${SMTP_NAMESPACE}-${SMTP_APP}
+  # Named after the app that opted in: two can share one SMTP_APP.
+  name: smtp-relay-${SMTP_NAMESPACE}.${SMTP_CONSUMER}
 spec:
   endpointSelector:
     matchLabels:
