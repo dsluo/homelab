@@ -13,7 +13,7 @@ spec:
     - fromEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: ${SMTP_NAMESPACE}
-            app.kubernetes.io/name: ${SMTP_APP}
+            ${SMTP_LABEL:=app.kubernetes.io/name}: ${SMTP_APP}
       toPorts:
         - ports:
             - port: "2525"

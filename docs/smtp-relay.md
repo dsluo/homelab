@@ -22,8 +22,10 @@ gets the error and has to send again.
 
 1. Add `../../../../components/smtp` to `components` in the app's `ks.yaml`. It
    lets the app's pods reach the relay. `APP` must be set under
-   `postBuild.substitute`. If the pods' `app.kubernetes.io/name` label is
-   something else, set `SMTP_APP` to that label too.
+   `postBuild.substitute`. Pods are matched by `app.kubernetes.io/name: ${APP}`.
+   Set `SMTP_APP` to match another value, or `SMTP_LABEL` to match another
+   label. Use `SMTP_LABEL: app.kubernetes.io/controller` when helper pods, such
+   as a cache, share the name label.
 2. Fill in the app's mail settings with these variables. They come from
    `cluster-global-config`, which the app's `ks.yaml` must list under
    `substituteFrom`.
@@ -47,6 +49,19 @@ quotes. For a field that only accepts text, set `quote: '"'` under
 
 The relay's listener, Service and network policies have the port written out, so
 change them along with `SMTP_PORT`.
+
+## App notes
+
+**Seerr** keeps its mail settings in its UI, under Settings > Notifications >
+Email. Tick Enable Agent, then set the host and port from the table, Encryption
+Method `None`, sender `seerr@noreply.${DOMAIN}`, and no username or password.
+
+**Silo** copies its `SILO_SMTP_*` variables into its database at startup.
+
+- A username saved there earlier stays, and sending then fails because the relay
+  has no login. Clear it under Integrations > Email before adding the variables.
+- Removing the variables leaves the values behind. Turn email off on the same
+  page afterwards.
 
 ## Changing the login
 

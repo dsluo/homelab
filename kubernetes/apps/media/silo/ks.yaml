@@ -33,6 +33,8 @@ spec:
       KOPIUR_CAPACITY: 20Gi
       KOPIUR_UID: "4013"
       KOPIUR_GID: "4013"
+      # The name label also matches the helper pods.
+      SMTP_LABEL: app.kubernetes.io/controller
     substituteFrom:
       - name: cluster-global-config
         kind: ConfigMap

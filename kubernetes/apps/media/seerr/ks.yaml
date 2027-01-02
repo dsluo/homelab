@@ -12,7 +12,7 @@ spec:
   components:
     - ../../../../components/database
     - ../../../../components/kopiur
-    # Seerr keeps its mail settings in its own UI.
+    # Its mail settings are entered in its UI: docs/smtp-relay.md
     - ../../../../components/smtp
   interval: 1h
   path: ./kubernetes/apps/media/seerr/app
