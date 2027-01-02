@@ -100,17 +100,10 @@ spec:
     hostnames: ["pocket-id.${DOMAIN}"]
 
   smtp:
-    host: smtp.migadu.com
-    port: 465
-    tls: tls
-    skipCertVerify: false
-    from: &from "pocketid@${DOMAIN}"
-    user: *from
-    password:
-      valueFrom:
-        secretKeyRef:
-          name: pocket-id-secret
-          key: mailboxPassword
+    host: smtp-relay.network.svc.cluster.local
+    port: 2525
+    tls: none
+    from: "pocketid@noreply.${DOMAIN}"
 
   emailNotifications:
     loginCodes: disabled
