@@ -28,6 +28,8 @@ spec:
             env:
               ACTUAL_PORT: &port 5006
               ACTUAL_LOGIN_METHOD: openid
+              # Without this, a client can still request the old server password.
+              ACTUAL_OPENID_ENFORCE: "true"
               ACTUAL_OPENID_DISCOVERY_URL:
                 valueFrom:
                   secretKeyRef:
